@@ -98,6 +98,15 @@
   .hero small { color:var(--muted); font-size:13px; } .hero b { display:block; font-size:44px; line-height:1.1; letter-spacing:-1px; margin:4px 0; }
   .hero span { display:inline-block; background:#ffe7a8; color:#7a5300; border-radius:999px; padding:3px 12px; font-size:12px; font-weight:600; }
   input[type=file] { padding:8px; } input[type=file]::file-selector-button { border:none; border-radius:999px; background:var(--ink); color:#fff; padding:8px 14px; margin-right:10px; font-weight:600; cursor:pointer; }
+  .hero.sent { background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(203,236,214,.8)); } .hero.sent small { color:#1b7a3d; font-weight:700; }
+  .hero span.done { background:#d4f1de; color:#1b5e20; } .hero b { word-break:break-word; }
+  .hist { list-style:none; padding:0 0 0 4px; margin:0; } .hist li { position:relative; padding:0 0 14px 22px; border-left:2px solid #dbe3ee; margin:0; }
+  .hist li:last-child { border-left-color:transparent; } .hist li::before { content:""; position:absolute; left:-7px; top:2px; width:12px; height:12px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 3px #fff; }
+  .ro { gap:10px 20px; } .ro div { background:rgba(255,255,255,.7); border:1px solid #eef1f5; border-radius:14px; padding:8px 12px; }
+  .bellpanel { border-radius:20px; background:rgba(255,255,255,.95); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--edge); box-shadow:0 14px 40px rgba(30,50,90,.18); }
+  .bellpanel h3 { padding:14px 16px; } .bellpanel a { padding:11px 16px; } .bellpanel a.new { background:rgba(255,236,190,.55); }
+  .msg.ok { background:rgba(229,246,234,.9); border-color:#bfe6cc; } .msg.err { background:rgba(255,235,238,.92); }
+  .note { border-radius:14px; border-left:none; background:rgba(255,235,238,.9); }
   .inbox tbody tr:hover { background:rgba(255,255,255,.6); }
   @media (max-width:700px) {
     main { margin:12px auto; padding:0 12px 40px; }
@@ -106,12 +115,14 @@
     .role { padding:6px 8px 6px 12px; font-size:12px; } .role select { padding:6px 10px; }
     section { padding:16px 14px; border-radius:20px; }
     input, select, textarea { font-size:16px; } /* stops iPhone zooming into fields */
-    form > .actions, #action .actions { flex-direction:column-reverse; align-items:stretch; } form > .actions button, #action .actions button { width:100%; }
+    form > .actions, #action .actions, #sentView .actions { flex-direction:column-reverse; align-items:stretch; } form > .actions button, #action .actions button, #sentView .actions button { width:100%; }
     #detailView > p.actions { flex-direction:column; align-items:stretch; gap:10px; } #detailView > p.actions > span { display:flex; overflow-x:auto; flex-direction:row; gap:8px; justify-content:flex-start; }
     #detailView > p.actions > span button { white-space:nowrap; flex:0 0 auto; padding:8px 14px; font-size:13px; }
     #backBtn { align-self:flex-start; }
     header { position:relative; } header > div:first-of-type { padding-right:52px; }
-    .bellbox { position:absolute; top:10px; right:12px; } .bellpanel { width:calc(100vw - 24px); }
+    .bellbox { position:absolute; top:10px; right:12px; } .bellpanel { position:fixed; top:64px; left:12px; right:12px; width:auto; }
+    .ro { grid-template-columns:1fr 1fr; gap:8px; } .hero b { font-size:36px; }
+    main table td:has(> .thumbs:empty) { display:none; }
     .role { border-radius:16px; } #action .actions { margin-top:14px; }
     /* Tables become stacked cards: each cell shows its column name (data-label) above the value. */
     main table thead { display:none; }
@@ -170,7 +181,8 @@
 
 <main>
   <div id="msg" class="msg" role="status"></div>
-  <div id="sentView" class="hidden"><p class="actions"><button type="button" id="newBtn">+ Issue new Quality Alert</button></p></div>
+  <div id="sentView" class="hidden"><div class="hero sent"><small>✓ Quality Alert issued</small><b id="sentNo"></b><span id="sentTo"></span></div>
+    <p class="actions"><button type="button" class="primary" id="newBtn">+ Issue new Quality Alert</button></p></div>
   <div class="remarks"><b>Remarks:</b> The responsible personnel shall respond and complete the required actions within five (5) working days from the date the Product Non-Conformance Report is issued.</div>
   <div id="inboxView" class="hidden">
     <div class="hero"><small id="heroLabel">Waiting for you</small><b id="heroCount">0</b><span id="heroTag">Quality Alerts</span></div>
@@ -195,6 +207,7 @@
   </div>
 
   <div id="issuerView">
+  <div class="hero"><small>New Quality Alert</small><b id="heroPncr">–</b><span>Issue by <i id="heroIssuer" style="font-style:normal"></i></span></div>
 
   <form id="form" novalidate>
     <section>
@@ -294,7 +307,10 @@ function localNow() {
   const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 }
-function refreshPncr() { $('pncr').value = nextPncr(new Date($('issueDate').value || Date.now()), load()); }
+function refreshPncr() {
+  $('pncr').value = $('heroPncr').textContent = nextPncr(new Date($('issueDate').value || Date.now()), load());
+  $('heroIssuer').textContent = userName();
+}
 
 function addRow() {
   const tr = document.createElement('tr');
@@ -417,6 +433,7 @@ $('form').onsubmit = async e => {
   } catch (err) { return showMsg('Not saved: ' + err.message, false); }
   finally { if (btn) btn.disabled = false; }
   await refresh(); resetForm(); show('sentView');
+  $('sentNo').textContent = rec.pncr; $('sentTo').textContent = `Sent to ${rec.to} (PIC) · ${rec.customer}`;
   showMsg(`Quality Alert ${rec.pncr} issued and sent to ${rec.to} (PIC) for corrective action.` + await notify(rec.pncr), true);
 };
 
@@ -590,7 +607,8 @@ function table(head, rows) {
 
 function detailHtml(a) {
   const f = (k, v) => `<div><span>${k}</span>${esc(v) || '–'}</div>`;
-  let h = `<section><h2>${esc(a.pncr)} <span class="badge ${a.status === 'CLOSED' ? 'closed' : ''}">${STEP[a.status]}</span></h2><div class="ro">
+  let h = `<div class="hero"><small>${esc(a.customer)} · ${esc(a.dept)}</small><b>${esc(a.pncr)}</b><span class="${a.status === 'CLOSED' ? 'done' : ''}">${STEP[a.status]}</span></div>
+    <section><h2>Issue Details</h2><div class="ro">
     ${f('Subsidiaries', a.subsidiaries.join(', '))}${f('Issue Date/Time', a.issueDate.replace('T', ' '))}${f('To', a.to)}${f('Issue By', a.issueBy)}
     ${f('Dept', a.dept)}${f('Shift', a.shift)}${f('S.O. No', a.soNo)}${f('Customer', a.customer)}${f('Model', a.model)}
     ${f('Stop Production', a.stopProduction)}${f('Stop Shipment', a.stopShipment)}${f('Release for Shipment', a.releaseForShipment)}</div></section>
