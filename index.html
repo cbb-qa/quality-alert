@@ -273,6 +273,7 @@
   </form>
   </div>
 </main>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 b</p>
 
 <script>
 // TEST ONLY: shared data in Supabase table qa_test_alerts (separate from the live qa_alerts table).
@@ -578,12 +579,15 @@ async function makePdf(pncr = openPncr) {
   const a = load().find(x => x.pncr === pncr);
   const box = document.createElement('div'); box.innerHTML = isoHtml(a);
   const name = `${pncr} Quality Alert.pdf`;
-  const blob = await html2pdf().set({
+  // iPhone Safari ignores scrollY:0 at times, so render from the top and scroll back after.
+  const y = window.scrollY; window.scrollTo(0, 0);
+  let blob;
+  try { blob = await html2pdf().set({
     margin: 8, filename: name, image: { type: 'jpeg', quality: 0.95 },
     // scrollX/Y 0: otherwise a scrolled phone page shifts the form down and cuts it off.
     html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 }, jsPDF: { unit: 'mm', format: 'a4' },
     pagebreak: { mode: ['css', 'legacy'] },
-  }).from(box.firstElementChild).outputPdf('blob');
+  }).from(box.firstElementChild).outputPdf('blob'); } finally { window.scrollTo(0, y); }
   return new File([blob], name, { type: 'application/pdf' });
 }
 function download(file) {
