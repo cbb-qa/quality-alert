@@ -108,7 +108,20 @@
   .msg.ok { background:rgba(229,246,234,.9); border-color:#bfe6cc; } .msg.err { background:rgba(255,235,238,.92); }
   .note { border-radius:14px; border-left:none; background:rgba(255,235,238,.9); }
   .inbox tbody tr:hover { background:rgba(255,255,255,.6); }
+  /* Bottom menu bar + dashboard */
+  body { padding-bottom:90px; } .toast { bottom:84px; }
+  .tabbar { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); display:flex; gap:6px; padding:6px; background:rgba(21,23,28,.92);
+    border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.25); z-index:15; }
+  .tabbar button { background:transparent; color:#cfd4dc; border:0; border-radius:999px; padding:10px 20px; font-weight:600; box-shadow:none; white-space:nowrap; }
+  .tabbar button.on { background:#fff; color:var(--ink); }
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .tile { background:var(--card); border:1px solid var(--edge); border-radius:22px; padding:14px 16px; }
+  .tile small { color:var(--muted); font-size:12px; } .tile b { display:block; font-size:32px; line-height:1.2; } .tile.warn b { color:var(--red); }
+  .bars div { display:grid; grid-template-columns:170px 1fr 34px; align-items:center; gap:8px; margin:8px 0; font-size:13px; }
+  .bars i { display:block; height:10px; border-radius:999px; background:var(--ink); min-width:2px; } .bars b { text-align:right; }
+  #dashView tr[data-p] { cursor:pointer; }
   @media (max-width:700px) {
+    .tiles { grid-template-columns:1fr 1fr; } .bars div { grid-template-columns:120px 1fr 28px; }
     main { margin:12px auto; padding:0 12px 40px; }
     header { position:static; padding:10px 12px; gap:8px 10px; } header img { height:34px; }
     header h1 { font-size:15px; line-height:1.25; } header > div > div { font-size:10px !important; }
@@ -145,7 +158,7 @@
     .inbox td[data-label]::before { font-size:10px !important; margin-bottom:0 !important; }
   }
   @media print {
-    .bellbox, .toast { display:none !important; }
+    .bellbox, .toast, .tabbar { display:none !important; }
     @page { size:A4; margin:12mm; }
     body { background:#fff; font-size:12px; }
     .role, #detailView > p.actions, #action, #msg { display:none !important; }
@@ -189,6 +202,7 @@
   <div id="sentView" class="hidden"><div class="hero sent"><small>✓ Quality Alert issued</small><b id="sentNo"></b><span id="sentTo"></span></div>
     <p class="actions"><button type="button" class="primary" id="newBtn">+ Issue new Quality Alert</button></p></div>
   <div class="remarks"><b>Remarks:</b> The responsible personnel shall respond and complete the required actions within five (5) working days from the date the Product Non-Conformance Report is issued.</div>
+  <div id="dashView" class="hidden"></div>
   <div id="inboxView" class="hidden">
     <div class="hero"><small id="heroLabel">Waiting for you</small><b id="heroCount">0</b><span id="heroTag">Quality Alerts</span></div>
     <section>
@@ -273,7 +287,8 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 b</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 c</p>
+<nav class="tabbar"><button type="button" id="homeTab" class="on">🏠 Home</button><button type="button" id="dashTab">📊 Dashboard</button></nav>
 
 <script>
 // TEST ONLY: shared data in Supabase table qa_test_alerts (separate from the live qa_alerts table).
@@ -460,8 +475,9 @@ async function save(rec, fromStatus) {
 }
 
 function show(view) {
-  ['issuerView', 'inboxView', 'detailView', 'sentView'].forEach(v => $(v).classList.toggle('hidden', v !== view));
-  document.querySelector('.remarks').classList.toggle('hidden', view === 'sentView');
+  ['issuerView', 'inboxView', 'detailView', 'sentView', 'dashView'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+  document.querySelector('.remarks').classList.toggle('hidden', view === 'sentView' || view === 'dashView');
+  $('dashTab').classList.toggle('on', view === 'dashView'); $('homeTab').classList.toggle('on', view !== 'dashView');
 }
 
 async function route() {
@@ -482,6 +498,35 @@ async function route() {
      <td><span class="badge ${a.status === 'CLOSED' ? 'closed' : ''}">${STEP[a.status]}</span></td>
      <td>${a.status === 'CLOSED' ? `<button type="button" data-pdf="${esc(a.pncr)}">⬇ PDF</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Nothing pending.</td></tr>';
 }
+// shortcut: Mon-Fri only, public holidays not skipped; add a holiday list if QA needs exact days.
+function workDays(from, to = new Date()) {
+  const d = new Date(from), end = new Date(to); d.setHours(0, 0, 0, 0); end.setHours(0, 0, 0, 0);
+  let n = 0; while (d < end) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n++; } return n;
+}
+const top5 = list => Object.entries(list.reduce((m, x) => (x && (m[x] = (m[x] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+const bars = rows => { const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div class="bars">${rows.map(([k, n]) => `<div><span>${esc(k)}</span><i style="width:${n / max * 100}%"></i><b>${n}</b></div>`).join('') || '–'}</div>`; };
+async function dashboard() {
+  openPncr = null; $('msg').className = 'msg'; show('dashView');
+  $('dashView').innerHTML = '<section>Loading…</section>';
+  try { await refresh(); } catch (err) { return showMsg(err.message, false); }
+  const all = load(), open = all.filter(a => a.status !== 'CLOSED');
+  const late = open.filter(a => workDays(a.issueDate) > 5);
+  const d = new Date(), month = `QR-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-`;
+  const tile = (k, n, c = '') => `<div class="tile ${c}"><small>${k}</small><b>${n}</b></div>`;
+  $('dashView').innerHTML = `<div class="hero"><small>Dashboard</small><b>${all.length}</b><span>Quality Alerts in total</span></div>
+    <div class="tiles">${tile('Open', open.length)}${tile('Closed', all.length - open.length)}${tile('Overdue (&gt;5 working days)', late.length, late.length ? 'warn' : '')}${tile('This month', all.filter(a => a.pncr.startsWith(month)).length)}</div>
+    <section><h2>Open alerts by step</h2>${bars(['PIC', 'PM', 'SM', 'QA'].map(k => [STEP[k], open.filter(a => a.status === k).length]))}</section>
+    <section><h2>Open alerts</h2><table><thead><tr><th>PNCR No.</th><th>Customer</th><th>Waiting at</th><th>Working days</th></tr></thead><tbody>${
+      open.map(a => [a, workDays(a.issueDate)]).sort((x, y) => y[1] - x[1]).map(([a, n]) =>
+        `<tr data-p="${esc(a.pncr)}"><td><b>${esc(a.pncr)}</b></td><td>${esc(a.customer)}</td><td>${STEP[a.status]}</td><td>${n > 5 ? `<b style="color:var(--red)">${n} (late)</b>` : n}</td></tr>`).join('')
+      || '<tr><td colspan="4">No open alerts.</td></tr>'}</tbody></table></section>
+    <section><h2>Top defects</h2>${bars(top5(all.flatMap(a => (a.defects || []).map(x => x.defect))))}</section>
+    <section><h2>Top customers</h2>${bars(top5(all.map(a => a.customer)))}</section>`;
+}
+$('dashTab').onclick = dashboard;
+$('homeTab').onclick = () => { $('msg').className = 'msg'; route(); };
+$('dashView').onclick = e => { const tr = e.target.closest('tr[data-p]'); if (tr) openAlert(tr.dataset.p); };
 $('role').onchange = async () => { $('msg').className = 'msg'; applyUser(); await route(); announce(updateBell()); };
 
 // Login email gives the name: jeevan@centurybond.com -> Jeevan, mei.ling@... -> Mei Ling.
