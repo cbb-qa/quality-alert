@@ -97,7 +97,7 @@
     <section>
       <h2 id="inboxTitle">Pending</h2>
       <table class="inbox">
-        <thead><tr><th>PNCR No.</th><th>Issue Date</th><th>To</th><th>Customer</th><th>Dept</th><th>Status</th></tr></thead>
+        <thead><tr><th>PNCR No.</th><th>Issue Date</th><th>To</th><th>Customer</th><th>Dept</th><th>Status</th><th></th></tr></thead>
         <tbody id="inbox"></tbody>
       </table>
     </section>
@@ -365,14 +365,15 @@ async function route() {
   const role = $('role').value; openPncr = null;
   if (role === 'ISSUER') { show('issuerView'); return refresh().then(refreshPncr).catch(err => showMsg(err.message, false)); }
   show('inboxView');
-  $('inbox').innerHTML = '<tr><td colspan="6">Loading…</td></tr>';
+  $('inbox').innerHTML = '<tr><td colspan="7">Loading…</td></tr>';
   try { await refresh(); } catch (err) { return showMsg(err.message, false); }
   $('inboxTitle').textContent = role === 'QA' ? 'Pending QA Verification (and all alerts)' : STEP[role];
   // QA sees everything so it can track open alerts; others only see their own step.
   const list = load().filter(a => a.status === role || role === 'QA').reverse();
   $('inbox').innerHTML = list.map(a =>
     `<tr data-p="${esc(a.pncr)}"><td><b>${esc(a.pncr)}</b></td><td>${esc(a.issueDate.replace('T', ' '))}</td><td>${esc(a.to)}</td><td>${esc(a.customer)}</td><td>${esc(a.dept)}</td>
-     <td><span class="badge ${a.status === 'CLOSED' ? 'closed' : ''}">${STEP[a.status]}</span></td></tr>`).join('') || '<tr><td colspan="6">Nothing pending.</td></tr>';
+     <td><span class="badge ${a.status === 'CLOSED' ? 'closed' : ''}">${STEP[a.status]}</span></td>
+     <td>${a.status === 'CLOSED' ? `<button type="button" data-pdf="${esc(a.pncr)}">⬇ PDF</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Nothing pending.</td></tr>';
 }
 $('role').onchange = () => { $('msg').className = 'msg'; applyUser(); route(); };
 
@@ -386,32 +387,88 @@ function applyUser() {
   if ($('signName')) $('signName').value = userName();
 }
 console.assert(nameFromEmail('jeevan@centurybond.com') === 'Jeevan' && nameFromEmail('mei.ling@centurybond.com') === 'Mei Ling');
-$('inbox').onclick = e => { const tr = e.target.closest('tr[data-p]'); if (tr) openAlert(tr.dataset.p); };
+$('inbox').onclick = e => {
+  const pdf = e.target.closest('[data-pdf]');
+  if (pdf) return busy(pdf, async () => download(await makePdf(pdf.dataset.pdf)));
+  const tr = e.target.closest('tr[data-p]'); if (tr) openAlert(tr.dataset.p); };
 $('backBtn').onclick = route;
 // Browser print dialog; "Save as PDF" there gives the PDF. Title becomes the default file name.
 $('printBtn').onclick = () => {
-  const t = document.title; document.title = `${openPncr} Quality Alert`;
-  window.print(); document.title = t;
+  const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.append(fr);
+  fr.contentDocument.write(`<!DOCTYPE html><title>${esc(openPncr)} Quality Alert</title><style>@page{size:A4;margin:8mm}.html2pdf__page-break{break-before:page}</style>${isoHtml(load().find(x => x.pncr === openPncr))}`);
+  fr.contentDocument.close();
+  setTimeout(() => { fr.contentWindow.print(); setTimeout(() => fr.remove(), 1000); }, 300);
 };
 
-// PDF file made in the browser (html2pdf from CDN, needs internet).
-async function makePdf() {
+// ISO form CBB-QAC-FM-019 Rev V02 (same layout as the registered Excel sheet), used for PDF and Print.
+const ISO_CSS = `.iso{width:720px;background:#fff;color:#000;font:10px Calibri,Arial,sans-serif;padding:6px}
+.iso table{border-collapse:collapse;width:100%;margin:0}.iso td,.iso th{border:1px solid #000;padding:0 4px;height:14px;line-height:13px;vertical-align:middle;font-size:10px;text-transform:none;background:none}
+.iso th{font-weight:bold;text-align:center}.iso .c{text-align:center}.iso .nb td,.iso td.nb{border:none}.iso b{font-weight:bold}
+.iso h4{font-size:10px;font-weight:bold;text-decoration:underline;margin:7px 0 2px}.iso .top td{height:auto}
+.iso .lbl{display:inline-block;width:52px;font-weight:bold}.iso .lbl2{display:inline-block;width:110px;font-weight:bold}
+.iso .yn{width:80px;border:2px solid #000;text-align:center;font-weight:bold}.iso .sig{display:flex;justify-content:space-around;margin-top:30px;text-align:center}
+
+.iso .photos{display:flex;flex-wrap:wrap;gap:10px}.iso .photos img{width:340px;max-height:460px;object-fit:contain;border:1px solid #999}`;
+const isoDate = d => { if (!d) return ''; const x = new Date(d); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-'); };
+const pad = (rows, n) => rows.concat(Array(Math.max(0, n - rows.length)).fill(null));
+function isoHtml(a) {
+  const logo = document.querySelector('header img').src;
+  const box = s => (a.subsidiaries.some(x => x.startsWith(s)) ? '☑' : '☐');
+  const others = (a.subsidiaries.find(x => x.startsWith('Others')) || '').replace(/^Others:\s*/, '');
+  const by = re => [...a.history].reverse().find(h => re.test(h.step)) || {};
+  const pm = by(/^Approved by Production/), sm = by(/^Approved by Sales/);
+  const lot = Math.max(0, ...a.defects.map(d => +d.lotSize || 0)), rej = a.defects.reduce((s, d) => s + (+d.defectQty || 0), 0);
+  const pct = (q, l) => (l ? (q / l * 100).toFixed(2) + '%' : '');
+  const num = n => (n || n === 0 ? Number(n).toLocaleString('en-US') : '');
+  const rows = (list, n, cells) => pad(list, n).map((r, i) => `<tr><td class="c" style="width:60px">${r ? i + 1 : ''}</td>${cells(r || {})}</tr>`).join('');
+  const shift = a.shift === 'Night' ? 'Day/<u>Night</u>' : '<u>Day</u>/Night';
+  return `<div class="iso"><style>${ISO_CSS}</style>
+  <table class="top"><tr><td rowspan="3" style="width:70px;text-align:center;border-right:none"><img src="${logo}" style="height:46px"></td>
+    <td rowspan="3" class="c" style="border-left:none"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:17px">PRODUCT NON-CONFORMANCE REPORT</b></td>
+    <td style="width:75px">Doc. No.</td><td style="width:110px">CBB-QAC-FM-019</td></tr><tr><td>Rev.</td><td>V02</td></tr><tr><td>Eff. Date</td><td>29-Dec-25</td></tr></table>
+  <table style="margin-top:6px"><tr><td style="padding:2px 6px;line-height:15px"><b>Subsidiaries :</b>
+    <table class="nb" style="width:92%;margin-left:40px"><tr><td><b>${box('POLYPLUS')}POLYPLUS PACKAGES (JB) SDN. BHD.</b></td><td><b>${box('PROPULP')}PROPULP PACKAGES SDN. BHD.</b></td><td><b>${box('Others')} Others:</b> <u>${esc(others) || '&nbsp;'.repeat(30)}</u></td></tr>
+    <tr><td><b>${box('PRESTIGES')}PRESTIGES PACKAGES SDN. BHD.</b></td><td><b>${box('MULTIVIEW')}MULTIVIEW PACKAGING SDN. BHD.</b></td><td></td></tr></table>
+    <div style="color:#1f4e9c;font-size:10px"><b>Remarks :</b> The responsible personnel shall respond and complete the required actions within <b>five (5) working days</b> from the date the Product Non-Conformance Report is issued.</div></td></tr></table>
+  <table class="nb" style="margin-top:6px"><tr><td><span class="lbl">TO</span>: ${esc(a.to)}</td><td style="width:260px"><span class="lbl2">ISSUE BY</span>: ${esc(a.issueBy)}</td></tr>
+    <tr><td><span class="lbl">DEPT</span>: ${esc(a.dept)}</td><td><span class="lbl2">ISSUE DATE/TIME</span>: ${esc(isoDate(a.issueDate))} ${esc((a.issueDate || '').slice(11, 16))}</td></tr>
+    <tr><td><span class="lbl">SHIFT</span>: ${shift}</td><td><span class="lbl2">PNCR NO.</span>: ${esc(a.pncr)}</td></tr></table>
+  <table class="nb" style="width:540px;margin-top:2px"><tr><td colspan="3"></td><td class="c" style="width:80px">(Y/N)</td></tr>
+    ${[['S.O. NO', a.soNo, 'STOP PRODUCTION', a.stopProduction], ['CUSTOMER', a.customer, 'STOP SHIPMENT', a.stopShipment], ['MODEL', a.model, 'RELEASE FOR SHIPMENT', a.releaseForShipment]].map(([k, v, k2, v2]) =>
+      `<tr><td style="border:2px solid #000;width:70px;font-weight:bold">${k}</td><td class="c" style="border:2px solid #000;width:180px">${esc(v)}</td><td style="padding-left:24px"><b>${k2}</b></td><td class="yn">${esc(v2)}</td></tr><tr><td colspan="4" style="height:3px;padding:0"></td></tr>`).join('')}</table>
+  <h4>A.) QUALITY FINDING</h4>
+  <table style="width:540px"><tr><th style="width:60px">NO.</th><th>DEFECTS</th><th style="width:100px">LOT SIZE</th><th style="width:80px">DEFECT QTY</th><th style="width:80px">DEFECT %</th></tr>
+    ${rows(a.defects, 4, d => `<td>${esc(d.defect)}</td><td class="c">${num(d.lotSize)}</td><td class="c">${num(d.defectQty)}</td><td class="c">${d.defect ? pct(d.defectQty, d.lotSize) : ''}</td>`)}
+    <tr><td colspan="3" style="text-align:right"><b>TOTAL QUANTITY REJECTED &amp; DEFECT %</b></td><td class="c"><b>${num(rej)}</b></td><td class="c"><b>${pct(rej, lot)}</b></td></tr></table>
+  <div style="text-align:right;font-style:italic;margin:-14px 30px 2px 0">(after production sorting)</div>
+  <table><tr><th style="width:60px">NO.</th><th colspan="2">SORTING DETAILS</th><th colspan="2"><b>QA SAMPLING <i>(AQL 0.25)</i></b></th></tr>
+    ${['Date of sorting', 'Total Lot Size', 'Defect Quantity and Defect %', 'Replacement Quantity'].map((s, i) => `<tr><td class="c">${i + 1}</td><td style="width:170px">${s}</td><td></td><td style="width:90px">${['Lot Size', 'OK Qty', 'NG Qty', 'Inspector'][i]}</td><td style="width:170px">:</td></tr>`).join('')}</table>
+  <h4 style="margin-bottom:0">C.) CORRECTIVE ACTION</h4><h4 style="text-decoration:none;margin-top:0">C1. ROOT CAUSE</h4>
+  <table><tr><th style="width:60px">NO.</th><th>ROOT CAUSE</th></tr>${rows(a.rootCauses || [], 7, r => `<td>${esc(typeof r === 'string' ? r : '')}</td>`)}</table>
+  <h4 style="text-decoration:none">C2. ACTION TAKEN</h4>
+  <table><tr><th style="width:60px">NO.</th><th>CORRECTIVE ACTION</th><th style="width:100px">DATE IMPLEMENT</th><th style="width:180px">WHO RESPONSIBLE <i style="font-size:9px">(Name/Dept,Sign)</i></th></tr>
+    ${rows(a.actions || [], 7, r => `<td>${esc(r.action)}</td><td class="c">${esc(isoDate(r.date))}</td><td>${esc(r.who)}</td>`)}</table>
+  <h4>D.) CORRECTIVE ACTION VERIFICATION (QA DEPARTMENT)</h4>
+  <table><tr><th style="width:60px">NO.</th><th>FINDINGS/COMMENTS</th><th style="width:100px">DATE VERIFIED</th><th style="width:180px">AUDITEE NAME</th></tr>
+    ${rows(a.verification || [], 5, r => `<td>${esc(r.finding)}</td><td class="c">${esc(isoDate(r.date))}</td><td>${esc(r.auditee)}</td>`)}</table>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px"><h4 style="margin:0">E.) ACKNOWLEDGEMENT</h4>
+    <div style="border:1px solid #7da7d9;width:125px;text-align:center;padding:4px;color:#1f6fc5;font-weight:bold">CLOSE DATE<div style="color:#000;font-weight:normal;margin:8px 10px 2px;border-bottom:1px solid #999;min-height:14px">${esc(isoDate(a.closeDate))}</div></div></div>
+  <div class="sig" style="margin-top:6px">${[[a.issueBy, a.history[0]?.at, 'QA DEPARTMENT', 'ORGINATOR'], [pm.by, pm.at, 'PRODUCTION', ''], [sm.by, sm.at, 'MARKETING/SALES', '']].map(([n, t, k, s]) =>
+    `<p style="width:180px;margin:0"><span style="display:block;min-height:28px">${esc(n || '')}<br><small>${esc(isoDate(t))}</small></span><span style="display:block;border-top:1px solid #000;font-weight:bold">${k}</span>${s}</p>`).join('')}</div>
+  ${a.photos.length ? `<div class="html2pdf__page-break"></div><div class="photos" style="padding-top:20px">${a.photos.map(p => `<img src="${p}">`).join('')}</div>` : ''}</div>`;
+}
+
+// PDF file made in the browser (html2pdf from CDN, needs internet), in the ISO form layout.
+async function makePdf(pncr = openPncr) {
   if (!window.html2pdf) throw new Error('PDF tool not loaded. Check internet, or use Print.');
-  const head = document.querySelector('header').cloneNode(true);
-  head.querySelector('.role')?.remove();
-  const box = document.createElement('div');
-  box.style.cssText = 'width:700px;padding:4px;background:#fff;font-size:12px'; // fits A4 width minus 8 mm margins
-  head.style.flexWrap = 'wrap';
-  head.querySelector('.doc').style.display = 'block'; // phone CSS hides Doc No.; PDF always needs it
-  box.append(head);
-  box.insertAdjacentHTML('beforeend', document.querySelector('.remarks').outerHTML + $('detail').innerHTML);
-  box.querySelectorAll('section').forEach(s => { s.style.breakInside = 'avoid'; s.style.overflow = 'visible'; });
-  const name = `${openPncr} Quality Alert.pdf`;
+  const a = load().find(x => x.pncr === pncr);
+  const box = document.createElement('div'); box.innerHTML = isoHtml(a);
+  const name = `${pncr} Quality Alert.pdf`;
   const blob = await html2pdf().set({
-    margin: 8, filename: name, image: { type: 'jpeg', quality: 0.92 },
+    margin: 8, filename: name, image: { type: 'jpeg', quality: 0.95 },
     html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4' },
-    pagebreak: { mode: ['css', 'avoid-all'] },
-  }).from(box).outputPdf('blob');
+    pagebreak: { mode: ['css', 'legacy'] },
+  }).from(box.firstElementChild).outputPdf('blob');
   return new File([blob], name, { type: 'application/pdf' });
 }
 function download(file) {
