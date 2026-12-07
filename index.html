@@ -91,6 +91,7 @@
 
 <main>
   <div id="msg" class="msg" role="status"></div>
+  <div id="sentView" class="hidden"><p class="actions"><button type="button" id="newBtn">+ Issue new Quality Alert</button></p></div>
   <div class="remarks"><b>Remarks:</b> The responsible personnel shall respond and complete the required actions within five (5) working days from the date the Product Non-Conformance Report is issued.</div>
   <div id="inboxView" class="hidden">
     <section>
@@ -335,9 +336,11 @@ $('form').onsubmit = async e => {
     }
   } catch (err) { return showMsg('Not saved: ' + err.message, false); }
   finally { if (btn) btn.disabled = false; }
-  await refresh(); resetForm(); fillTest();
+  await refresh(); resetForm(); fillTest(); show('sentView');
   showMsg(`Quality Alert ${rec.pncr} issued and sent to ${rec.to} (PIC) for corrective action.` + await notify(rec.pncr), true);
 };
+
+$('newBtn').onclick = () => { $('msg').className = 'msg'; route(); };
 
 // ---------- Workflow: PIC -> Production Manager -> Sales Manager -> QA -> Closed ----------
 const STEP = { PIC: 'Pending PIC Corrective Action', PM: 'Pending Production Manager', SM: 'Pending Sales Manager', QA: 'Pending QA Verification', CLOSED: 'Closed' };
@@ -354,7 +357,8 @@ async function save(rec, fromStatus) {
 }
 
 function show(view) {
-  ['issuerView', 'inboxView', 'detailView'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+  ['issuerView', 'inboxView', 'detailView', 'sentView'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+  document.querySelector('.remarks').classList.toggle('hidden', view === 'sentView');
 }
 
 async function route() {
