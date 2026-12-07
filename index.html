@@ -53,6 +53,10 @@
   .note { background:#ffebee; border-left:4px solid var(--red); padding:8px 12px; margin-bottom:12px; }
   td textarea { width:100%; min-height:38px; resize:vertical; }
   .hist li { margin-bottom:4px; }
+  .thumbs { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; } .thumbs figure { margin:0; position:relative; }
+  .thumbs img { width:64px; height:64px; object-fit:cover; border:1px solid var(--line); border-radius:3px; }
+  .thumbs .pdel { position:absolute; top:0; right:0; padding:0 4px; font-size:11px; border-color:var(--red); color:var(--red); }
+  td input[type=file] { font-size:12px; }
   .bellbox { position:relative; }
   .bell { font-size:20px; padding:4px 10px; position:relative; }
   .bell span { position:absolute; top:-6px; right:-6px; background:var(--red); color:#fff; border-radius:10px; font-size:11px; font-weight:700; padding:1px 6px; }
@@ -468,7 +472,15 @@ function isoHtml(a) {
     <div style="border:1px solid #7da7d9;width:125px;text-align:center;padding:4px;color:#1f6fc5;font-weight:bold">CLOSE DATE<div style="color:#000;font-weight:normal;margin:8px 10px 2px;border-bottom:1px solid #999;min-height:14px">${esc(isoDate(a.closeDate))}</div></div></div>
   <div class="sig" style="margin-top:6px">${[[a.issueBy, a.history[0]?.at, 'QA DEPARTMENT', 'ORGINATOR'], [pm.by, pm.at, 'PRODUCTION', ''], [sm.by, sm.at, 'MARKETING/SALES', '']].map(([n, t, k, s]) =>
     `<p style="width:180px;margin:0"><span style="display:block;min-height:28px">${esc(n || '')}<br><small>${esc(isoDate(t))}</small></span><span style="display:block;border-top:1px solid #000;font-weight:bold">${k}</span>${s}</p>`).join('')}</div>
-  ${a.photos.length ? `<div class="html2pdf__page-break"></div><div class="photos" style="padding-top:20px">${a.photos.map(p => `<img src="${p}">`).join('')}</div>` : ''}</div>`;
+  ${isoPhotos(a)}</div>`;
+}
+// Page 2+: defect photos, then C2 action photos labelled by row (ISO form page 1 unchanged).
+function isoPhotos(a) {
+  const acts = (a.actions || []).map((r, i) => [i + 1, r.photos || []]).filter(([, p]) => p.length);
+  if (!a.photos.length && !acts.length) return '';
+  const imgs = list => `<div class="photos">${list.map(p => `<img src="${p}">`).join('')}</div>`;
+  return `<div class="html2pdf__page-break"></div><div style="padding-top:20px">${a.photos.length ? (acts.length ? '<h4>A.) DEFECT PHOTOS</h4>' : '') + imgs(a.photos) : ''}
+    ${acts.map(([n, p]) => `<h4>C2. ACTION TAKEN – NO. ${n} (PHOTO)</h4>${imgs(p)}`).join('')}</div>`;
 }
 
 // PDF file made in the browser (html2pdf from CDN, needs internet), in the ISO form layout.
@@ -506,7 +518,7 @@ $('shareBtn').onclick = e => busy(e.target, async () => {
 
 function table(head, rows) {
   return `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
-    rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${head.length}">–</td></tr>`}</tbody></table>`;
+    rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map(c => `<td>${c?.html ?? esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${head.length}">–</td></tr>`}</tbody></table>`;
 }
 
 function detailHtml(a) {
@@ -519,7 +531,8 @@ function detailHtml(a) {
       a.defects.map(d => [d.defect, d.lotSize, d.defectQty, d.lotSize ? (d.defectQty / d.lotSize * 100).toFixed(2) + '%' : '0.00%']))}
     ${a.photos.length ? `<div class="photos">${a.photos.map((p, i) => `<figure><a href="${p}" target="_blank"><img src="${p}" alt="Defect photo ${i + 1}"></a></figure>`).join('')}</div>` : ''}</section>`;
   if (a.rootCauses) h += `<section><h2>C.) Corrective Action</h2><h3>C1. Root Cause</h3>${table(['No.', 'Root Cause'], a.rootCauses.map(r => [r]))}
-    <h3>C2. Action Taken</h3>${table(['No.', 'Corrective Action', 'Date Implement', 'Who Responsible'], a.actions.map(r => [r.action, r.date, r.who]))}</section>`;
+    <h3>C2. Action Taken</h3>${table(['No.', 'Corrective Action', 'Date Implement', 'Who Responsible', 'Photo'], a.actions.map(r => [r.action, r.date, r.who,
+      { html: `<div class="thumbs">${(r.photos || []).map((p, i) => `<a href="${p}" target="_blank"><img src="${p}" alt="Action photo ${i + 1}"></a>`).join('')}</div>` }]))}</section>`;
   if (a.verification) h += `<section><h2>D.) Corrective Action Verification (QA Department)</h2>${table(['No.', 'Findings/Comments', 'Date Verified', 'Auditee Name'], a.verification.map(r => [r.finding, r.date, r.auditee]))}
     ${a.closeDate ? `<p><b>Close Date:</b> ${esc(a.closeDate)}</p>` : ''}</section>`;
   h += `<section><h2>E.) Acknowledgement / History</h2><ul class="hist">${a.history.map(x =>
@@ -534,17 +547,20 @@ function editTable(id, cols, rows) {
     <p><button type="button" data-add="${id}">+ Add row</button></p>`;
 }
 function editRow(cols, r) {
-  return `<tr><td class="n"></td>${cols.map(c => `<td>${c.type === 'date' ? `<input type="date" data-k="${c.k}" value="${esc(r[c.k])}">`
+  return `<tr><td class="n"></td>${cols.map(c => `<td>${c.type === 'photo' ? `<input type="file" accept="image/*" multiple data-photo><div class="thumbs" data-k="${c.k}" data-v="${esc(JSON.stringify(r[c.k] || []))}">${thumbs(r[c.k] || [])}</div>`
+    : c.type === 'date' ? `<input type="date" data-k="${c.k}" value="${esc(r[c.k])}">`
     : `<textarea data-k="${c.k}">${esc(r[c.k])}</textarea>`}</td>`).join('')}<td><button type="button" class="del" aria-label="Remove row">✕</button></td></tr>`;
 }
 function readTable(id) {
-  return [...$(id).rows].map(tr => Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(i => [i.dataset.k, i.value.trim()])))
-    .filter(r => Object.values(r).some(Boolean));
+  return [...$(id).rows].map(tr => Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(i => [i.dataset.k, 'v' in i.dataset ? JSON.parse(i.dataset.v) : i.value.trim()])))
+    .filter(r => Object.values(r).some(v => Array.isArray(v) ? v.length : v));
 }
+const thumbs = list => list.map((p, i) => `<figure><img src="${p}" alt="Action photo ${i + 1}"><button type="button" class="pdel" data-i="${i}" aria-label="Remove photo">✕</button></figure>`).join('');
+function setThumbs(box, list) { box.dataset.v = JSON.stringify(list); box.innerHTML = thumbs(list); }
 function numberRows() { document.querySelectorAll('#action tbody').forEach(tb => [...tb.rows].forEach((r, i) => r.querySelector('.n').textContent = i + 1)); }
 
 const C1 = [{ k: 'cause', label: 'Root Cause' }];
-const C2 = [{ k: 'action', label: 'Corrective Action' }, { k: 'date', type: 'date', label: 'Date Implement' }, { k: 'who', label: 'Who Responsible (Name/Dept)' }];
+const C2 = [{ k: 'action', label: 'Corrective Action' }, { k: 'date', type: 'date', label: 'Date Implement' }, { k: 'who', label: 'Who Responsible (Name/Dept)' }, { k: 'photos', type: 'photo', label: 'Photo' }];
 const D = [{ k: 'finding', label: 'Findings/Comments' }, { k: 'date', type: 'date', label: 'Date Verified' }, { k: 'auditee', label: 'Auditee Name' }];
 
 function openAlert(pncr) {
@@ -578,8 +594,15 @@ function openAlert(pncr) {
 $('action').addEventListener('click', e => {
   const t = e.target;
   if (t.dataset.add) { const tb = $(t.dataset.add); tb.insertAdjacentHTML('beforeend', editRow(JSON.parse(tb.dataset.cols), {})); return numberRows(); }
+  if (t.classList.contains('pdel')) { const box = t.closest('.thumbs'), list = JSON.parse(box.dataset.v); list.splice(+t.dataset.i, 1); return setThumbs(box, list); }
   if (t.classList.contains('del')) { const tb = t.closest('tbody'); if (tb.rows.length > 1) t.closest('tr').remove(); return numberRows(); }
   if (t.dataset.do) act(t.dataset.do);
+});
+$('action').addEventListener('change', async e => {
+  if (!('photo' in e.target.dataset)) return;
+  const box = e.target.nextElementSibling, list = JSON.parse(box.dataset.v);
+  for (const f of e.target.files) list.push(await shrink(f));
+  e.target.value = ''; setThumbs(box, list);
 });
 
 async function act(what) {
