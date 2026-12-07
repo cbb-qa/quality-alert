@@ -114,14 +114,15 @@
     border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.25); z-index:15; }
   .tabbar button { background:transparent; color:#cfd4dc; border:0; border-radius:999px; padding:10px 20px; font-weight:600; box-shadow:none; white-space:nowrap; }
   .tabbar button.on { background:#fff; color:var(--ink); }
-  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
-  .tile { background:var(--card); border:1px solid var(--edge); border-radius:22px; padding:14px 16px; }
-  .tile small { color:var(--muted); font-size:12px; } .tile b { display:block; font-size:32px; line-height:1.2; } .tile.warn b { color:var(--red); }
+  .tiles { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:12px; }
+  .tile { background:var(--card); border:1px solid var(--edge); border-radius:14px; padding:8px 12px; }
+  .tile small { color:var(--muted); font-size:12px; } .tile b { display:block; font-size:22px; line-height:1.2; } .tile.warn b { color:var(--red); }
   .bars div { display:grid; grid-template-columns:170px 1fr 34px; align-items:center; gap:8px; margin:8px 0; font-size:13px; }
   .bars i { display:block; height:10px; border-radius:999px; background:var(--ink); min-width:2px; } .bars b { text-align:right; }
   #dashView tr[data-p] { cursor:pointer; }
   @media (max-width:700px) {
-    .tiles { grid-template-columns:1fr 1fr; } .bars div { grid-template-columns:120px 1fr 28px; }
+    .tiles { grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; } .tile { padding:5px 9px; border-radius:11px; } .tile small { font-size:10px; } .tile b { font-size:17px; }
+    .bars div { grid-template-columns:96px 1fr 22px; margin:3px 0; font-size:12px; } .bars i { height:7px; }
     main { margin:12px auto; padding:0 12px 40px; }
     header { position:static; padding:10px 12px; gap:8px 10px; } header img { height:34px; }
     header h1 { font-size:15px; line-height:1.25; } header > div > div { font-size:10px !important; }
@@ -157,18 +158,20 @@
     .inbox td:first-child { font-size:16px; grid-column:1/-1; } .inbox td:nth-child(n+6) { grid-column:1/-1; } .inbox td:last-child:empty { display:none; }
     .inbox td[data-label]::before { font-size:10px !important; margin-bottom:0 !important; }
     /* Compact phone-app look */
-    header { padding:8px 12px; gap:4px 10px; } header img { height:28px; } .bell { width:36px; height:36px; font-size:16px; }
-    .role { padding:4px 6px 4px 12px; font-size:11px; display:flex; align-items:center; gap:6px; } .role select { padding:4px 10px; flex:1; min-width:0; }
+    header { padding:6px 10px; gap:3px 8px; } header img { height:22px; } .bell { width:30px; height:30px; font-size:14px; }
+    header h1 { font-size:12.5px !important; } header > div:first-of-type > div { font-size:9.5px !important; }
+    .role { padding:3px 4px 3px 10px; font-size:10px; display:flex; align-items:center; gap:6px; border-radius:12px; } .role select { padding:2px 8px; flex:1; min-width:0; }
     main { margin:8px auto; padding:0 10px 30px; }
-    .remarks { font-size:11.5px; line-height:1.35; padding:7px 12px; margin-bottom:10px; border-radius:12px; }
-    .hero { padding:10px 16px; margin-bottom:10px; border-radius:18px; } .hero b { font-size:20px; } .hero small { font-size:12px; }
-    section { padding:12px 12px; margin-bottom:10px; border-radius:18px; } section h2 { font-size:15px; margin:0 0 8px; }
+    .remarks { font-size:10.5px; line-height:1.3; padding:5px 10px; margin-bottom:8px; border-radius:10px; }
+    .hero { padding:7px 12px; margin-bottom:8px; border-radius:14px; } .hero b { font-size:18px; margin:1px 0; } .hero small { font-size:11px; } .hero span { font-size:10.5px; padding:1px 9px; }
+    section { padding:10px 10px; margin-bottom:8px; border-radius:14px; } section h2 { font-size:13.5px; margin:0 0 6px; }
     main .grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 10px; } main .grid label { min-width:0; overflow-wrap:anywhere; }
     main .grid input, main .grid select, #defects input { width:100%; min-width:0; box-sizing:border-box; }
     #defects tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 8px; } #defects td:nth-child(-n+2) { grid-column:1/-1; } main .grid > span:empty { display:none; }
-    main .grid label { font-size:10.5px; } main .grid input, main .grid select { padding:8px 10px; margin-top:3px; }
+    main .grid label { font-size:10.5px; } main .grid input, main .grid select, #defects input { padding:5px 10px; margin-top:2px; } .role select { padding:1px 8px; }
+    main .grid label:has(#pncr) { display:none; } /* number already shows in the card above */
     main .grid label:has(#sub), main .grid label:has(#othersTxt), main .grid label:has(#issueDate) { grid-column:1/-1; }
-    .tabbar { bottom:10px; padding:4px; } .tabbar button { padding:8px 16px; font-size:14px; }
+    .tabbar { bottom:8px; padding:3px; } .tabbar button { padding:6px 14px; font-size:12.5px; }
   }
   @media print {
     .bellbox, .toast, .tabbar { display:none !important; }
@@ -293,7 +296,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 f</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 g</p>
 <nav class="tabbar"><button type="button" id="homeTab" class="on">🏠 Home</button><button type="button" id="dashTab">📊 Dashboard</button></nav>
 
 <script>
@@ -522,9 +525,8 @@ async function dashboard() {
   const late = open.filter(a => workDays(a.issueDate) > 5);
   const d = new Date(), month = `QR-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-`;
   const tile = (k, n, c = '') => `<div class="tile ${c}"><small>${k}</small><b>${n}</b></div>`;
-  $('dashView').innerHTML = `<div class="hero"><small>Dashboard</small><b>${all.length}</b><span>Quality Alerts in total</span></div>
-    <div class="tiles">${tile('Open', open.length)}${tile('Closed', all.filter(a => a.status === 'CLOSED').length)}${tile('Overdue (&gt;5 working days)', late.length, late.length ? 'warn' : '')}${tile('This month', all.filter(a => a.pncr.startsWith(month)).length)}${old ? tile('Old records not closed', old) : ''}</div>
-    <section><h2>Open alerts by step</h2>${bars(['PIC', 'PM', 'SM', 'QA'].map(k => [STEP[k], open.filter(a => a.status === k).length]))}</section>
+  $('dashView').innerHTML = `<div class="tiles">${tile('Total', all.length)}${tile('Open', open.length)}${tile('Closed', all.filter(a => a.status === 'CLOSED').length)}${tile('Overdue &gt;5 days', late.length, late.length ? 'warn' : '')}${tile('This month', all.filter(a => a.pncr.startsWith(month)).length)}${old ? tile('Old not closed', old) : ''}</div>
+    <section><h2>Open alerts by step</h2>${bars([['PIC', 'PIC'], ['PM', 'Production Mgr'], ['SM', 'Sales Mgr'], ['QA', 'QA']].map(([k, label]) => [label, open.filter(a => a.status === k).length]))}</section>
     <section><h2>Open alerts</h2><table><thead><tr><th>PNCR No.</th><th>Customer</th><th>Waiting at</th><th>Working days</th></tr></thead><tbody>${
       open.map(a => [a, workDays(a.issueDate)]).sort((x, y) => y[1] - x[1]).map(([a, n]) =>
         `<tr data-p="${esc(a.pncr)}"><td><b>${esc(a.pncr)}</b></td><td>${esc(a.customer)}</td><td>${STEP[a.status]}</td><td>${n > 5 ? `<b style="color:var(--red)">${n} (late)</b>` : n}</td></tr>`).join('')
