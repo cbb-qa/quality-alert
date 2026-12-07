@@ -278,7 +278,7 @@ function resetForm() {
 }
 $('resetBtn').onclick = () => { resetForm(); $('msg').className = 'msg'; };
 
-// shortcut: test data prefilled in Issuer form; remove fillTest() and its button before go-live.
+// shortcut: "Fill test data" button for testing; remove fillTest() and its button before go-live.
 const TESTS = [
   { to: 'Zairi', issueBy: 'Imran', dept: 'Production (Corrugator)', soNo: '12-2026-00071', customer: 'Ecosense', model: 'ECR005', sub: 1, stop: ['N', 'Y', 'N'],
     defects: [['Delamination', 29045, 6000], ['Board warp', 29045, 450]] },
@@ -336,7 +336,7 @@ $('form').onsubmit = async e => {
     }
   } catch (err) { return showMsg('Not saved: ' + err.message, false); }
   finally { if (btn) btn.disabled = false; }
-  await refresh(); resetForm(); fillTest(); show('sentView');
+  await refresh(); resetForm(); show('sentView');
   showMsg(`Quality Alert ${rec.pncr} issued and sent to ${rec.to} (PIC) for corrective action.` + await notify(rec.pncr), true);
 };
 
@@ -595,7 +595,7 @@ async function seedDemo() {
   // Email links look like ?role=PIC&alert=QR-2612-07: open that role and that alert straight away.
   const q = new URLSearchParams(location.search);
   if ([...$('role').options].some(o => o.value === q.get('role'))) $('role').value = q.get('role');
-  resetForm(); fillTest(); applyUser(); await route();
+  resetForm(); applyUser(); await route();
   if (q.get('alert')) openAlert(q.get('alert'));
 })();
 </script>
