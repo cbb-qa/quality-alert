@@ -156,6 +156,19 @@
     .inbox tr { display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; padding:12px 14px; }
     .inbox td:first-child { font-size:16px; grid-column:1/-1; } .inbox td:nth-child(n+6) { grid-column:1/-1; } .inbox td:last-child:empty { display:none; }
     .inbox td[data-label]::before { font-size:10px !important; margin-bottom:0 !important; }
+    /* Compact phone-app look */
+    header { padding:8px 12px; gap:4px 10px; } header img { height:28px; } .bell { width:36px; height:36px; font-size:16px; }
+    .role { padding:4px 6px 4px 12px; font-size:11px; display:flex; align-items:center; gap:6px; } .role select { padding:4px 10px; flex:1; min-width:0; }
+    main { margin:8px auto; padding:0 10px 30px; }
+    .remarks { font-size:11.5px; line-height:1.35; padding:7px 12px; margin-bottom:10px; border-radius:12px; }
+    .hero { padding:12px 18px; margin-bottom:10px; border-radius:20px; } .hero b { font-size:28px; } .hero small { font-size:12px; }
+    section { padding:12px 12px; margin-bottom:10px; border-radius:18px; } section h2 { font-size:15px; margin:0 0 8px; }
+    main .grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 10px; } main .grid label { min-width:0; overflow-wrap:anywhere; }
+    main .grid input, main .grid select, #defects input { width:100%; min-width:0; box-sizing:border-box; }
+    #defects tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 8px; } #defects td:nth-child(-n+2) { grid-column:1/-1; } main .grid > span:empty { display:none; }
+    main .grid label { font-size:10.5px; } main .grid input, main .grid select { padding:8px 10px; margin-top:3px; }
+    main .grid label:has(#sub), main .grid label:has(#othersTxt), main .grid label:has(#issueDate) { grid-column:1/-1; }
+    .tabbar { bottom:10px; padding:4px; } .tabbar button { padding:8px 16px; font-size:14px; }
   }
   @media print {
     .bellbox, .toast, .tabbar { display:none !important; }
@@ -230,19 +243,12 @@
 
   <form id="form" novalidate>
     <section>
-      <h2>Subsidiaries</h2>
-      <div class="checks" id="subs">
-        <label><input type="checkbox" value="POLYPLUS PACKAGES (JB) SDN. BHD."> POLYPLUS PACKAGES (JB) SDN. BHD.</label>
-        <label><input type="checkbox" value="PRESTIGES PACKAGES SDN. BHD."> PRESTIGES PACKAGES SDN. BHD.</label>
-        <label><input type="checkbox" value="MULTIVIEW PACKAGING SDN. BHD."> MULTIVIEW PACKAGING SDN. BHD.</label>
-        <label><input type="checkbox" value="PROPULP PACKAGES SDN. BHD."> PROPULP PACKAGES SDN. BHD.</label>
-        <label><input type="checkbox" id="othersChk" value="Others"> Others: <input id="othersTxt" type="text" placeholder="Specify" disabled></label>
-      </div>
-    </section>
-
-    <section>
       <h2>Issue Details</h2>
       <div class="grid">
+        <label class="req">Subsidiary<select id="sub" required><option value="">– Select –</option>
+          <option>POLYPLUS PACKAGES (JB) SDN. BHD.</option><option>PRESTIGES PACKAGES SDN. BHD.</option>
+          <option>MULTIVIEW PACKAGING SDN. BHD.</option><option>PROPULP PACKAGES SDN. BHD.</option><option value="Others">Others</option></select></label>
+        <label id="othersBox" class="hidden">Others – specify<input id="othersTxt" type="text"></label>
         <label>Quality Alert No. (PNCR No.)<input id="pncr" readonly></label>
         <label class="req">Issue Date / Time<input id="issueDate" type="datetime-local" required></label>
         <label class="req">To<input id="to" required></label>
@@ -287,7 +293,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 d</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 e</p>
 <nav class="tabbar"><button type="button" id="homeTab" class="on">🏠 Home</button><button type="button" id="dashTab">📊 Dashboard</button></nav>
 
 <script>
@@ -359,7 +365,7 @@ $('defects').addEventListener('click', e => {
   if (e.target.classList.contains('del') && $('defects').rows.length > 1) { e.target.closest('tr').remove(); renumber(); }
 });
 $('addRow').onclick = addRow;
-$('othersChk').onchange = e => { $('othersTxt').disabled = !e.target.checked; if (!e.target.checked) $('othersTxt').value = ''; };
+$('sub').onchange = () => { $('othersBox').classList.toggle('hidden', $('sub').value !== 'Others'); if ($('sub').value !== 'Others') $('othersTxt').value = ''; };
 $('issueDate').onchange = refreshPncr;
 
 // Shrink photos so each database row stays small (phone camera images are several MB).
@@ -388,7 +394,7 @@ $('photos').onclick = e => { if (e.target.dataset.i) { photos.splice(+e.target.d
 function showMsg(text, ok) { const m = $('msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); scrollTo(0, 0); }
 
 function resetForm() {
-  $('form').reset(); $('othersTxt').disabled = true;
+  $('form').reset(); $('othersBox').classList.add('hidden');
   $('issueDate').value = localNow();
   $('shift').value = new Date().getHours() >= 8 && new Date().getHours() < 20 ? 'Day' : 'Night';
   $('defects').innerHTML = ''; addRow(); photos = []; drawPhotos(); refreshPncr(); applyUser();
@@ -407,7 +413,7 @@ const TESTS = [
 let testNo = 0;
 function fillTest() {
   const t = TESTS[testNo++ % TESTS.length];
-  document.querySelectorAll('#subs input[type=checkbox]')[t.sub].checked = true;
+  $('sub').selectedIndex = t.sub + 1;
   ['to', 'dept', 'soNo', 'customer', 'model'].forEach(k => $(k).value = t[k]);
   ['stopProd', 'stopShip', 'release'].forEach((k, i) => $(k).value = t.stop[i]);
   $('defects').innerHTML = '';
@@ -425,11 +431,11 @@ $('form').onsubmit = async e => {
   const defects = [...$('defects').rows].map(r => ({
     defect: r.querySelector('.d').value.trim(), lotSize: +r.querySelector('.lot').value || 0, defectQty: +r.querySelector('.qty').value || 0,
   })).filter(d => d.defect);
-  const subs = [...document.querySelectorAll('#subs input[type=checkbox]:checked')].map(c => c.value === 'Others' ? 'Others: ' + $('othersTxt').value.trim() : c.value);
+  const subs = $('sub').value ? [$('sub').value === 'Others' ? 'Others: ' + $('othersTxt').value.trim() : $('sub').value] : [];
   const errs = [];
   if (!userName()) errs.push('Enter your name in the Name box at the top.');
   else if (missing.length) errs.push('Fill in all required (*) fields.');
-  if (!subs.length) errs.push('Tick at least one subsidiary.');
+  if (!subs.length) errs.push('Choose the subsidiary.');
   if (!defects.length) errs.push('Enter at least one defect.');
   if (defects.some(d => d.defectQty > d.lotSize)) errs.push('Defect qty cannot exceed lot size.');
   if (errs.length) return showMsg(errs.join(' '), false);
