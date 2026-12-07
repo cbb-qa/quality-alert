@@ -588,7 +588,11 @@ async function seedDemo() {
 (async () => {
   try { await refresh(); await seedDemo(); }
   catch (err) { showMsg('Cannot reach the database: ' + err.message, false); }
-  resetForm(); fillTest(); route();
+  // Email links look like ?role=PIC&alert=QR-2612-07: open that role and that alert straight away.
+  const q = new URLSearchParams(location.search);
+  if ([...$('role').options].some(o => o.value === q.get('role'))) $('role').value = q.get('role');
+  resetForm(); fillTest(); applyUser(); await route();
+  if (q.get('alert')) openAlert(q.get('alert'));
 })();
 </script>
 </body>
