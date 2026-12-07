@@ -189,6 +189,15 @@ async function sb(query, opts = {}) {
   return r.json();
 }
 async function refresh() { alerts = (await sb('?select=data&order=created_at.asc')).map(r => r.data); }
+// Asks Supabase function qa-test-notify to email this step (test: always to jeevan@centurybond.com).
+async function notify(pncr) {
+  try {
+    const r = await fetch('https://bznlbjirgltcozoltwbd.supabase.co/functions/v1/qa-test-notify',
+      { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pncr }) });
+    const j = await r.json();
+    return j.sent ? ` Email sent to ${j.to}.` : ` (Email not sent: ${j.error || j.reason})`;
+  } catch (err) { return ` (Email not sent: ${err.message})`; }
+}
 const insertAlerts = recs => sb('', { method: 'POST', body: JSON.stringify(recs.map(a => ({ pncr: a.pncr, status: a.status, data: a }))) });
 let photos = [];
 
@@ -327,7 +336,7 @@ $('form').onsubmit = async e => {
   } catch (err) { return showMsg('Not saved: ' + err.message, false); }
   finally { if (btn) btn.disabled = false; }
   await refresh(); resetForm(); fillTest();
-  showMsg(`Quality Alert ${rec.pncr} issued and sent to ${rec.to} (PIC) for corrective action.`, true);
+  showMsg(`Quality Alert ${rec.pncr} issued and sent to ${rec.to} (PIC) for corrective action.` + await notify(rec.pncr), true);
 };
 
 // ---------- Workflow: PIC -> Production Manager -> Sales Manager -> QA -> Closed ----------
@@ -526,8 +535,9 @@ async function act(what) {
   }
   try { if (!await save(a, from)) return showMsg('Not saved: someone else already moved this alert. Go back to the list.', false); }
   catch (err) { return showMsg('Not saved: ' + err.message, false); }
+  const note = await notify(a.pncr);
   await route();
-  showMsg(`${a.pncr}: ${STEP[a.status]}.`, true);
+  showMsg(`${a.pncr}: ${STEP[a.status]}.` + note, true);
 }
 
 // Self-check for numbering rule.
