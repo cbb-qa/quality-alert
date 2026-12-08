@@ -120,6 +120,7 @@
   .bars div { display:grid; grid-template-columns:170px 1fr 34px; align-items:center; gap:8px; margin:8px 0; font-size:13px; }
   .bars i { display:block; height:10px; border-radius:999px; background:var(--ink); min-width:2px; } .bars b { text-align:right; }
   #dashView tr[data-p] { cursor:pointer; }
+  .cancelX { position:absolute; top:8px; right:10px; background:#fff; border:1px solid #e3e6ec; color:#b3261e; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:600; box-shadow:none; }
   .menu { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .menu button { background:var(--card); border:1px solid var(--edge); border-radius:16px; padding:12px 14px; text-align:left; display:flex; flex-direction:column;
     gap:2px; font-weight:600; font-size:14px; color:var(--ink); box-shadow:0 4px 14px rgba(21,23,28,.06); min-height:84px; }
@@ -255,7 +256,7 @@
   </div>
 
   <div id="issuerView">
-  <div class="hero"><small>New Quality Alert</small><b id="heroPncr">–</b><span>Issue by <i id="heroIssuer" style="font-style:normal"></i></span></div>
+  <div class="hero" style="position:relative"><button type="button" class="cancelX" id="cancelTop">✕ Cancel</button><small>New Quality Alert</small><b id="heroPncr">–</b><span>Issue by <i id="heroIssuer" style="font-style:normal"></i></span></div>
 
   <form id="form" novalidate>
     <section>
@@ -303,13 +304,14 @@
 
     <div class="actions">
       <button type="button" id="testBtn">Fill test data</button>
+      <button type="button" id="cancelBtn">Cancel</button>
       <button type="button" id="resetBtn">Clear</button>
       <button type="submit" class="primary">Issue Quality Alert</button>
     </div>
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 h</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 i</p>
 <nav class="tabbar"><button type="button" id="homeTab" class="on">🏠 Home</button><button type="button" id="dashTab">📊 Dashboard</button></nav>
 
 <script>
@@ -416,6 +418,13 @@ function resetForm() {
   $('defects').innerHTML = ''; addRow(); photos = []; drawPhotos(); refreshPncr(); applyUser();
 }
 $('resetBtn').onclick = () => { resetForm(); $('msg').className = 'msg'; };
+// Cancel: nothing is saved until "Issue Quality Alert", so just clear the form and go Home (ask first if something was typed).
+function cancelIssue() {
+  const typed = $('sub').value || [...$('form').querySelectorAll('input:not([readonly]):not([type=datetime-local]):not([type=file])')].some(i => i.value.trim());
+  if (typed && !confirm('Cancel this Quality Alert? What you typed will be cleared. Nothing has been sent.')) return;
+  resetForm(); home();
+}
+$('cancelBtn').onclick = $('cancelTop').onclick = cancelIssue;
 
 // shortcut: "Fill test data" button for testing; remove fillTest() and its button before go-live.
 const TESTS = [
