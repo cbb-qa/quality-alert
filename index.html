@@ -121,6 +121,9 @@
   .bars i { display:block; height:10px; border-radius:999px; background:var(--ink); min-width:2px; } .bars b { text-align:right; }
   #dashView tr[data-p] { cursor:pointer; }
   .cancelX { position:absolute; top:8px; right:10px; background:#fff; border:1px solid #e3e6ec; color:#b3261e; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:600; box-shadow:none; }
+  .draft { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #eef1f5; } .draft:first-child { border-top:none; }
+  .draft div { flex:1; min-width:0; cursor:pointer; } .draft small { display:block; color:var(--muted); font-size:11px; }
+  .draft button { padding:4px 10px; font-size:12px; }
   .menu { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .menu button { background:var(--card); border:1px solid var(--edge); border-radius:16px; padding:12px 14px; text-align:left; display:flex; flex-direction:column;
     gap:2px; font-weight:600; font-size:14px; color:var(--ink); box-shadow:0 4px 14px rgba(21,23,28,.06); min-height:84px; }
@@ -231,6 +234,7 @@
       <button type="button" id="goAll"><i>📋</i>All alerts<b id="homeAll">0</b></button>
       <button type="button" id="goDash"><i>📊</i>Dashboard</button>
     </div>
+    <section id="draftBox" class="hidden" style="margin-top:10px"><h2>📝 My drafts (not sent yet)</h2><div id="draftList"></div></section>
   </div>
   <div id="dashView" class="hidden"></div>
   <div id="inboxView" class="hidden">
@@ -305,13 +309,14 @@
     <div class="actions">
       <button type="button" id="testBtn">Fill test data</button>
       <button type="button" id="cancelBtn">Cancel</button>
+      <button type="button" id="draftBtn">💾 Save draft</button>
       <button type="button" id="resetBtn">Clear</button>
       <button type="submit" class="primary">Issue Quality Alert</button>
     </div>
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 i</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 j</p>
 <nav class="tabbar"><button type="button" id="homeTab" class="on">🏠 Home</button><button type="button" id="dashTab">📊 Dashboard</button></nav>
 
 <script>
@@ -327,7 +332,11 @@ async function sb(query, opts = {}) {
   if (!r.ok) { const e = new Error(`Database error ${r.status}: ${(await r.text()).slice(0, 200)}`); e.status = r.status; throw e; }
   return r.json();
 }
-async function refresh() { alerts = (await sb('?select=data&order=created_at.asc')).map(r => r.data); }
+let drafts = [];                 // unsent drafts (status DRAFT, number given only when sent)
+async function refresh() {
+  const rows = await sb('?select=data,status&order=created_at.asc');
+  alerts = rows.filter(r => r.status !== 'DRAFT').map(r => r.data); drafts = rows.filter(r => r.status === 'DRAFT').map(r => r.data);
+}
 // Asks Supabase function qa-test-notify to email this step (test: always to jeevan@centurybond.com).
 async function notify(pncr) {
   try {
@@ -412,7 +421,7 @@ $('photos').onclick = e => { if (e.target.dataset.i) { photos.splice(+e.target.d
 function showMsg(text, ok) { const m = $('msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); scrollTo(0, 0); }
 
 function resetForm() {
-  $('form').reset(); $('othersBox').classList.add('hidden');
+  $('form').reset(); $('othersBox').classList.add('hidden'); draftId = null;
   $('issueDate').value = localNow();
   $('shift').value = new Date().getHours() >= 8 && new Date().getHours() < 20 ? 'Day' : 'Night';
   $('defects').innerHTML = ''; addRow(); photos = []; drawPhotos(); refreshPncr(); applyUser();
@@ -421,7 +430,8 @@ $('resetBtn').onclick = () => { resetForm(); $('msg').className = 'msg'; };
 // Cancel: nothing is saved until "Issue Quality Alert", so just clear the form and go Home (ask first if something was typed).
 function cancelIssue() {
   const typed = $('sub').value || [...$('form').querySelectorAll('input:not([readonly]):not([type=datetime-local]):not([type=file])')].some(i => i.value.trim());
-  if (typed && !confirm('Cancel this Quality Alert? What you typed will be cleared. Nothing has been sent.')) return;
+  if (typed && !confirm(draftId ? 'Leave this draft? Changes since the last "Save draft" are lost. The saved draft stays under My drafts.'
+    : 'Cancel this Quality Alert? What you typed will be cleared. Nothing has been sent.')) return;
   resetForm(); home();
 }
 $('cancelBtn').onclick = $('cancelTop').onclick = cancelIssue;
@@ -450,6 +460,43 @@ function fillTest() {
 }
 $('testBtn').onclick = () => { resetForm(); fillTest(); };
 
+let draftId = null; // set while the form holds a saved draft
+const readForm = () => ({
+  subsidiaries: $('sub').value ? [$('sub').value === 'Others' ? 'Others: ' + $('othersTxt').value.trim() : $('sub').value] : [],
+  issueDate: $('issueDate').value, to: $('to').value.trim(), issueBy: $('issueBy').value.trim(),
+  dept: $('dept').value.trim(), shift: $('shift').value, soNo: $('soNo').value.trim(), customer: $('customer').value.trim(),
+  model: $('model').value.trim(), stopProduction: $('stopProd').value, stopShipment: $('stopShip').value, releaseForShipment: $('release').value,
+  defects: [...$('defects').rows].map(r => ({
+    defect: r.querySelector('.d').value.trim(), lotSize: +r.querySelector('.lot').value || 0, defectQty: +r.querySelector('.qty').value || 0,
+  })).filter(d => d.defect),
+  photos,
+});
+$('draftBtn').onclick = async e => {
+  const btn = e.target, rec = { ...readForm(), pncr: draftId || 'DRAFT-' + Date.now(), status: 'DRAFT', savedAt: new Date().toISOString() };
+  btn.disabled = true;
+  try {
+    if (draftId) await sb(`?pncr=eq.${draftId}`, { method: 'PATCH', body: JSON.stringify({ data: rec, updated_at: rec.savedAt }) });
+    else await insertAlerts([rec]);
+    draftId = rec.pncr;
+    showMsg('Draft saved. Nothing is sent yet. Continue any time from Home → My drafts.', true);
+  } catch (err) { showMsg('Draft not saved: ' + err.message, false); }
+  finally { btn.disabled = false; }
+};
+function openDraft(id) {
+  const d = drafts.find(x => x.pncr === id); if (!d) return;
+  resetForm(); draftId = id; show('issuerView'); $('msg').className = 'msg';
+  const sub = d.subsidiaries[0] || '';
+  $('sub').value = sub.startsWith('Others') ? 'Others' : sub; $('othersTxt').value = sub.replace(/^Others:\s*/, '');
+  $('othersBox').classList.toggle('hidden', !sub.startsWith('Others'));
+  [['issueDate', 'issueDate'], ['to', 'to'], ['dept', 'dept'], ['shift', 'shift'], ['soNo', 'soNo'], ['customer', 'customer'], ['model', 'model'],
+   ['stopProd', 'stopProduction'], ['stopShip', 'stopShipment'], ['release', 'releaseForShipment']].forEach(([id, k]) => { if (d[k]) $(id).value = d[k]; });
+  if (d.defects.length) $('defects').innerHTML = '';
+  d.defects.forEach(x => { addRow(); const r = $('defects').lastElementChild;
+    r.querySelector('.d').value = x.defect; r.querySelector('.lot').value = x.lotSize || ''; r.querySelector('.qty').value = x.defectQty || ''; });
+  renumber(); photos = [...d.photos]; drawPhotos(); refreshPncr();
+}
+const delDraft = id => sb(`?pncr=eq.${id}`, { method: 'DELETE' });
+
 $('form').onsubmit = async e => {
   e.preventDefault();
   const missing = ['issueDate', 'to', 'issueBy', 'dept', 'customer'].filter(id => !$(id).value.trim());
@@ -466,7 +513,7 @@ $('form').onsubmit = async e => {
   if (errs.length) return showMsg(errs.join(' '), false);
 
   const rec = {
-    pncr: '',
+    ...readForm(), pncr: '',
     subsidiaries: subs, issueDate: $('issueDate').value, to: $('to').value.trim(), issueBy: $('issueBy').value.trim(),
     dept: $('dept').value.trim(), shift: $('shift').value, soNo: $('soNo').value.trim(), customer: $('customer').value.trim(),
     model: $('model').value.trim(), stopProduction: $('stopProd').value, stopShipment: $('stopShip').value,
@@ -484,6 +531,7 @@ $('form').onsubmit = async e => {
     }
   } catch (err) { return showMsg('Not saved: ' + err.message, false); }
   finally { if (btn) btn.disabled = false; }
+  if (draftId) await delDraft(draftId).catch(() => {}); // sent, so the draft is no longer needed
   await refresh(); resetForm(); show('sentView');
   $('sentNo').textContent = rec.pncr; $('sentTo').textContent = `Sent to ${rec.to} (PIC) · ${rec.customer}`;
   showMsg(`Quality Alert ${rec.pncr} issued and sent to ${rec.to} (PIC) for corrective action.` + await notify(rec.pncr), true);
@@ -521,6 +569,10 @@ async function home() {
   $('goWait').classList.toggle('hidden', role === 'ISSUER');
   try { await refresh(); } catch (err) { return showMsg(err.message, false); }
   $('homeWait').textContent = load().filter(a => a.status === role).length; $('homeAll').textContent = load().length;
+  const mine = drafts.filter(d => d.issueBy === userName()).reverse();
+  $('draftBox').classList.toggle('hidden', !mine.length);
+  $('draftList').innerHTML = mine.map(d => `<div class="draft"><div data-open="${esc(d.pncr)}"><b>${esc(d.customer || '(no customer yet)')}</b> · ${esc(d.defects[0]?.defect || 'no defect yet')}
+    <small>Saved ${fmt(d.savedAt)} · ${d.photos.length} photo(s)</small></div><button type="button" data-open="${esc(d.pncr)}">Continue</button><button type="button" data-del="${esc(d.pncr)}">✕</button></div>`).join('');
   updateBell();
 }
 async function route(all) {
@@ -571,6 +623,14 @@ async function dashboard() {
 }
 $('dashTab').onclick = dashboard;
 $('homeTab').onclick = home;
+$('draftList').onclick = async e => {
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+  if (o) openDraft(o.dataset.open);
+  if (d && confirm('Delete this draft? It was never sent. This cannot be undone.')) {
+    try { await delDraft(d.dataset.del); } catch (err) { return showMsg('Not deleted: ' + err.message, false); }
+    home();
+  }
+};
 $('goWait').onclick = () => route(); $('goIssue').onclick = issueForm; $('goAll').onclick = () => route(true); $('goDash').onclick = dashboard;
 $('dashView').onclick = e => { const tr = e.target.closest('tr[data-p]'); if (tr) openAlert(tr.dataset.p); };
 $('role').onchange = async () => { $('msg').className = 'msg'; applyUser(); await home(); announce(updateBell()); };
