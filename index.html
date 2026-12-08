@@ -233,8 +233,17 @@
       <button type="button" id="goIssue"><i>➕</i>Issue new alert</button>
       <button type="button" id="goAll"><i>📋</i>All alerts<b id="homeAll">0</b></button>
       <button type="button" id="goDash"><i>📊</i>Dashboard</button>
+      <button type="button" id="goMaster"><i>🖨</i>Master list</button>
     </div>
     <section id="draftBox" class="hidden" style="margin-top:10px"><h2>📝 My drafts (not sent yet)</h2><div id="draftList"></div></section>
+  </div>
+  <div id="masterView" class="hidden">
+    <div class="hero"><small>Master list</small><b id="mCount">0</b><span id="mTag">Quality Alerts</span></div>
+    <section>
+      <div class="grid"><label>Year<select id="mYear"></select></label><label>Company<select id="mCo"></select></label></div>
+      <div id="mSum" style="margin-top:10px;font-size:13px"></div>
+      <p class="actions"><button type="button" class="primary" id="mPrint">🖨 Print / Save PDF</button></p>
+    </section>
   </div>
   <div id="dashView" class="hidden"></div>
   <div id="inboxView" class="hidden">
@@ -316,7 +325,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 j</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 8-Dec-2026 k</p>
 <nav class="tabbar"><button type="button" id="homeTab" class="on">🏠 Home</button><button type="button" id="dashTab">📊 Dashboard</button></nav>
 
 <script>
@@ -555,8 +564,8 @@ async function save(rec, fromStatus) {
 }
 
 function show(view) {
-  ['homeView', 'issuerView', 'inboxView', 'detailView', 'sentView', 'dashView'].forEach(v => $(v).classList.toggle('hidden', v !== view));
-  document.querySelector('.remarks').classList.toggle('hidden', view === 'sentView' || view === 'dashView' || view === 'homeView');
+  ['homeView', 'masterView', 'issuerView', 'inboxView', 'detailView', 'sentView', 'dashView'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+  document.querySelector('.remarks').classList.toggle('hidden', view === 'sentView' || view === 'dashView' || view === 'homeView' || view === 'masterView');
   $('dashTab').classList.toggle('on', view === 'dashView'); $('homeTab').classList.toggle('on', view === 'homeView');
 }
 
@@ -622,6 +631,68 @@ async function dashboard() {
     <section><h2>Top customers</h2>${bars(top5(all.map(a => a.customer)))}</section>`;
 }
 $('dashTab').onclick = dashboard;
+
+// ---------- Master list: every alert in number order, skipped numbers, aging ----------
+const SUBCO = { POLYPLUS: 'PPJB', PRESTIGES: 'PRB', MULTIVIEW: 'MVP', PROPULP: 'PP' };
+const coOf = a => a.legacy?.co || SUBCO[(a.subsidiaries[0] || '').split(' ')[0]] || 'Other';
+// Old numbers look like QA-2101-02(A), QA-2305.06, QR-2410-01 (PRB): take prefix, YYMM and running number.
+const numOf = p => { const m = /^(Q[AR])-(\d{4})[-.](\d+)/.exec(p); return m && { pre: m[1], ym: m[2], n: +m[3] }; };
+const sortKey = a => { const x = numOf(a.pncr); return x ? `${x.ym}${x.pre}${String(x.n).padStart(4, '0')}${a.pncr}` : 'z' + a.pncr; };
+// Working days from issue to close (or to today while still open). Old records closed without a date: blank.
+const aging = a => a.closeDate ? workDays(a.issueDate, a.closeDate) : NEXT[a.status] ? workDays(a.issueDate) : '';
+function masterData() {
+  const y = $('mYear').value, co = $('mCo').value;
+  const list = load().filter(a => (y === 'All' || a.issueDate.startsWith(y)) && (co === 'All' || coOf(a) === co)).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1);
+  // Numbers run per company per month for old records, and across the group for alerts made in this app.
+  const groups = {};
+  list.forEach(a => { const x = numOf(a.pncr); if (!x) return; const k = `${a.legacy ? coOf(a) : 'APP'}|${x.pre}-${x.ym}`; (groups[k] = groups[k] || new Set()).add(x.n); });
+  const missing = Object.entries(groups).flatMap(([k, set]) => { const [c, base] = k.split('|'), out = [];
+    for (let i = 1; i < Math.max(...set); i++) if (!set.has(i)) out.push(`${base}-${String(i).padStart(2, '0')}${c !== 'APP' && c !== 'PPJB' ? ` (${c})` : ''}`); return out; });
+  const late = list.filter(a => aging(a) > 5);
+  return { y, co, list, missing, late };
+}
+function drawMaster() {
+  const { list, missing, late } = masterData();
+  $('mCount').textContent = list.length;
+  $('mTag').textContent = `${list.filter(a => a.status === 'CLOSED').length} closed · ${list.filter(a => NEXT[a.status]).length} open${list.some(a => a.status === 'OLD') ? ` · ${list.filter(a => a.status === 'OLD').length} old not closed` : ''} · ${late.length} over 5 working days`;
+  $('mSum').innerHTML = missing.length
+    ? `<b style="color:var(--red)">⚠ ${missing.length} skipped number(s):</b> ${missing.map(esc).join(', ')}`
+    : '<b style="color:#1b7a3d">✓ No skipped numbers.</b>';
+}
+async function master() {
+  openPncr = null; $('msg').className = 'msg'; show('masterView');
+  try { await refresh(); } catch (err) { return showMsg(err.message, false); }
+  const keep = [$('mYear').value, $('mCo').value];
+  const years = [...new Set(load().map(a => a.issueDate.slice(0, 4)).filter(Boolean))].sort().reverse();
+  $('mYear').innerHTML = years.map(y => `<option>${y}</option>`).join('') + '<option>All</option>';
+  $('mCo').innerHTML = '<option>All</option>' + [...new Set(load().map(coOf))].sort().map(c => `<option>${c}</option>`).join('');
+  if (keep[0]) { $('mYear').value = keep[0]; $('mCo').value = keep[1]; }
+  drawMaster();
+}
+$('mYear').onchange = $('mCo').onchange = drawMaster;
+$('goMaster').onclick = master;
+// Opens the list in a new tab and prints it there (works on iPhone too: Share → Print → Save to Files gives a PDF).
+$('mPrint').onclick = () => {
+  const { y, co, list, missing, late } = masterData();
+  const pct = a => { const lot = a.defects.reduce((s, d) => s + (+d.lotSize || 0), 0), q = a.defects.reduce((s, d) => s + (+d.defectQty || 0), 0); return [lot || '', q || '', lot ? (q / lot * 100).toFixed(2) + '%' : '']; };
+  const rows = list.map((a, i) => { const [lot, q, p] = pct(a), ag = aging(a);
+    return `<tr><td>${i + 1}</td><td><b>${esc(a.pncr)}</b></td><td>${esc(a.issueDate.slice(0, 10))}</td><td>${esc(coOf(a))}</td><td>${esc(a.customer)}</td><td>${esc(a.model)}</td>
+      <td>${esc(a.defects.map(d => d.defect).join('; '))}</td><td class=r>${lot}</td><td class=r>${q}</td><td class=r>${p}</td><td>${esc(a.to)}</td>
+      <td>${esc(STEP[a.status] || a.status)}</td><td>${esc(a.closeDate || '')}</td><td class="r${ag > 5 ? ' late' : ''}">${ag}</td></tr>`; }).join('');
+  const w = window.open('', '_blank');
+  if (!w) return showMsg('Allow pop-ups for this site to print the master list.', false);
+  w.document.write(`<!DOCTYPE html><title>PNCR Master List ${esc(y)} ${co === 'All' ? '' : esc(co)}</title><meta name=viewport content="width=device-width">
+<style>@page{size:A4 landscape;margin:8mm}body{font:9px Arial,sans-serif;color:#000;margin:8px}h1{font-size:14px;margin:0 0 2px}p{margin:2px 0 6px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:2px 4px;vertical-align:top}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}
+.r{text-align:right}.late{color:#c00;font-weight:bold}.miss{color:#c00}button{font-size:14px;padding:6px 14px;margin-bottom:6px}@media print{button{display:none}}</style>
+<button onclick="print()">🖨 Print / Save PDF</button>
+<h1>CENTURY BOND BHD GROUP – PNCR (Quality Alert) Master List</h1>
+<p>Year: <b>${esc(y)}</b> · Company: <b>${esc(co)}</b> · ${list.length} alerts · ${late.length} over 5 working days · Printed ${esc(new Date().toLocaleString('en-GB'))}</p>
+<p class=${missing.length ? 'miss' : ''}><b>${missing.length ? `Skipped numbers (${missing.length}): ` : 'No skipped numbers.'}</b>${missing.map(esc).join(', ')}</p>
+<table><thead><tr><th>#</th><th>PNCR No.</th><th>Issued</th><th>Co.</th><th>Customer</th><th>Model</th><th>Defect</th><th>Lot</th><th>Def Qty</th><th>Def %</th><th>To (PIC)</th><th>Status</th><th>Closed</th><th>Aging (WD)</th></tr></thead>
+<tbody>${rows}</tbody></table><p>Aging = working days (Mon–Fri) from issue to close, or to today if still open. Red = over 5 working days.</p>`);
+  w.document.close(); setTimeout(() => w.print(), 400);
+};
 $('homeTab').onclick = home;
 $('draftList').onclick = async e => {
   const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
