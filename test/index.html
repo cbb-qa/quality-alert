@@ -380,8 +380,7 @@
       <h2>Issue Details</h2>
       <div class="grid">
         <label class="req">Subsidiary<select id="sub" required><option value="">– Select –</option>
-          <option>POLYPLUS PACKAGES (JB) SDN. BHD.</option><option>PRESTIGES PACKAGES SDN. BHD.</option>
-          <option>MULTIVIEW PACKAGING SDN. BHD.</option><option>PROPULP PACKAGES SDN. BHD.</option><option value="Others">Others</option></select></label>
+<option value="Others">Others</option></select></label>
         <label id="othersBox" class="hidden">Others – specify<input id="othersTxt" type="text"></label>
         <label>Quality Alert No. (PNCR No.)<input id="pncr" readonly></label>
         <label class="req">Issue Date / Time<input id="issueDate" type="datetime-local" required></label>
@@ -429,7 +428,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 l · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 m · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -636,7 +635,7 @@ function openDraft(id) {
   const d = drafts.find(x => x.pncr === id); if (!d) return;
   resetForm(); draftId = id; show('issuerView'); $('msg').className = 'msg';
   const sub = d.subsidiaries[0] || '';
-  $('sub').value = sub.startsWith('Others') ? 'Others' : sub; $('othersTxt').value = sub.replace(/^Others:\s*/, '');
+  $('sub').value = sub.startsWith('Others') ? 'Others' : companyOf(sub)?.name || ''; $('othersTxt').value = sub.replace(/^Others:\s*/, '');
   $('othersBox').classList.toggle('hidden', !sub.startsWith('Others'));
   [['issueDate', 'issueDate'], ['to', 'to'], ['dept', 'dept'], ['shift', 'shift'], ['soNo', 'soNo'], ['customer', 'customer'], ['model', 'model'],
    ['stopProd', 'stopProduction'], ['stopShip', 'stopShipment'], ['release', 'releaseForShipment']].forEach(([id, k]) => { if (d[k]) $(id).value = d[k]; });
@@ -690,6 +689,24 @@ $('form').onsubmit = async e => {
 $('newBtn').onclick = () => { $('msg').className = 'msg'; issueForm(); };
 
 // ---------- Workflow: PIC -> Production Manager -> Sales Manager -> QA -> Closed ----------
+// Group companies (QA "Certification Updated List on 2026-11-27.xlsx", MasterList). code = short code used in lists and old records.
+const COMPANIES = [
+  { code: 'CBB', name: 'Century Bond Bhd.', no: '0228669-V / 199101018358' },
+  { code: 'PRB', name: 'Prestige Packages Sdn. Bhd.', no: '0258127-A / 199301003390', old: ['PRESTIGES PACKAGES SDN. BHD.'] },
+  { code: 'PPJB', name: 'Polyplus Packages (JB) Sdn. Bhd.', no: '1088167-P / 201401012088' },
+  { code: 'PP', name: 'Pro Pulp Packages Sdn. Bhd.', no: '0627422-V / 200301025002', old: ['PROPULP PACKAGES SDN. BHD.'] },
+  { code: 'MVP', name: 'Multiview Packaging Sdn. Bhd.', no: '0251963-W / 199201020459' },
+  { code: 'MCSB', name: 'Macro Chemical Sdn. Bhd.', no: '0424996-U / 199701009500' },
+  { code: 'CTZ', name: 'Centoz Industries Sdn. Bhd.', no: '0317913-X / 199401032231' },
+  { code: 'PPSB', name: 'Polyplus Packages Sdn. Bhd.', no: '0233368-V / 199201001864' },
+  { code: 'PPPG', name: 'Polyplus Packages (PG) Sdn. Bhd.', no: '1358307-H / 202001001988' },
+  { code: 'TPK', name: 'Taspack Industrial Sdn. Bhd.', no: '0201505-V / 199001009933' },
+];
+// Saved name -> company; also matches the upper-case names saved before 11-Dec-2026.
+const companyOf = n => { const u = String(n || '').toUpperCase(); return COMPANIES.find(c => c.name.toUpperCase() === u || (c.old || []).includes(u)); };
+console.assert(companyOf('PRESTIGES PACKAGES SDN. BHD.').code === 'PRB' && companyOf('POLYPLUS PACKAGES (JB) SDN. BHD.').code === 'PPJB' && !companyOf('Others: X'));
+document.querySelector('#sub option[value="Others"]').insertAdjacentHTML('beforebegin',
+  COMPANIES.map(c => `<option value="${c.name}">${c.name} (${c.no.split(' / ')[0]})</option>`).join(''));
 const STEP = { PIC: 'Pending PIC Corrective Action', PM: 'Pending Production Manager', SM: 'Pending Sales Manager', QA: 'Pending QA Verification', CLOSED: 'Closed',
   OLD: 'Old record – not closed' }; // OLD: imported from the old register (status Open/Unconfirmed there), not in any inbox.
 const NEXT = { PIC: 'PM', PM: 'SM', SM: 'QA', QA: 'CLOSED' };
@@ -796,7 +813,7 @@ function drawDash() {
   const custs = top(a => [String(a.customer ?? '').trim().toUpperCase()].filter(Boolean), 'cust:').slice(0, 5);
   $('dashView').innerHTML = `<div class="dhero">
       <div class="dtop"><select id="dYear" class="dglass" aria-label="Year"><option value="All">All years</option>${years.map(y => opt(y, dash.year)).join('')}</select>
-        <select id="dCo" class="dglass" aria-label="Company"><option value="All">All companies</option>${cos.map(c => opt(c, dash.co)).join('')}</select>
+        <select id="dCo" class="dglass" aria-label="Company"><option value="All">All companies</option>${cos.map(c => `<option value="${esc(c)}"${c === dash.co ? ' selected' : ''}>${esc(coName(c))}</option>`).join('')}</select>
         <button type="button" id="dReset" class="dglass" aria-label="Reset filters">↺</button></div>
       <small>Quality Alerts${dash.year === 'All' ? ' · since ' + (years[years.length - 1] || '') : ' · ' + esc(dash.year)}${dash.co === 'All' ? '' : ' · ' + esc(dash.co)}</small>
       <div class="dbig">${all.length}</div>
@@ -817,8 +834,8 @@ function drawDash() {
 $('dashTab').onclick = dashboard;
 
 // ---------- Master list: every alert in number order, skipped numbers, aging ----------
-const SUBCO = { POLYPLUS: 'PPJB', PRESTIGES: 'PRB', MULTIVIEW: 'MVP', PROPULP: 'PP' };
-const coOf = a => a.legacy?.co || SUBCO[(a.subsidiaries[0] || '').split(' ')[0]] || 'Other';
+const coOf = a => a.legacy?.co || companyOf(a.subsidiaries[0])?.code || 'Other';
+const coName = code => COMPANIES.find(c => c.code === code)?.name || code;
 // Old numbers look like QA-2101-02(A), QA-2305.06, QR-2410-01 (PRB): take prefix, YYMM and running number.
 const numOf = p => { const m = /^(Q[AR])-(\d{4})[-.](\d+)/.exec(p); return m && { pre: m[1], ym: m[2], n: +m[3] }; };
 const sortKey = a => { const x = numOf(a.pncr); return x ? `${x.ym}${x.pre}${String(x.n).padStart(4, '0')}${a.pncr}` : 'z' + a.pncr; };
@@ -849,7 +866,7 @@ async function master() {
   const keep = [$('mYear').value, $('mCo').value];
   const years = [...new Set(load().map(a => a.issueDate.slice(0, 4)).filter(Boolean))].sort().reverse();
   $('mYear').innerHTML = years.map(y => `<option>${y}</option>`).join('') + '<option>All</option>';
-  $('mCo').innerHTML = '<option>All</option>' + [...new Set(load().map(coOf))].sort().map(c => `<option>${c}</option>`).join('');
+  $('mCo').innerHTML = '<option>All</option>' + [...new Set(load().map(coOf))].sort().map(c => `<option value="${esc(c)}">${esc(coName(c))}</option>`).join('');
   if (keep[0]) { $('mYear').value = keep[0]; $('mCo').value = keep[1]; }
   drawMaster();
 }
@@ -937,7 +954,8 @@ const isoDate = d => { if (!d) return ''; const x = new Date(d); return isNaN(x)
 const pad = (rows, n) => rows.concat(Array(Math.max(0, n - rows.length)).fill(null));
 function isoHtml(a) {
   const logo = document.querySelector('header img').src;
-  const box = s => (a.subsidiaries.some(x => x.startsWith(s)) ? '☑' : '☐');
+  const sel = companyOf(a.subsidiaries[0]);
+  const box = c => (sel === c ? '☑' : '☐');
   const others = (a.subsidiaries.find(x => x.startsWith('Others')) || '').replace(/^Others:\s*/, '');
   const by = re => [...a.history].reverse().find(h => re.test(h.step)) || {};
   const pm = by(/^Approved by Production/), sm = by(/^Approved by Sales/);
@@ -951,8 +969,9 @@ function isoHtml(a) {
     <td rowspan="3" class="c" style="border-left:none"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:17px">PRODUCT NON-CONFORMANCE REPORT</b></td>
     <td style="width:75px">Doc. No.</td><td style="width:110px">CBB-QAC-FM-019</td></tr><tr><td>Rev.</td><td>V02</td></tr><tr><td>Eff. Date</td><td>29-Dec-25</td></tr></table>
   <table style="margin-top:6px"><tr><td style="padding:2px 6px;line-height:15px"><b>Subsidiaries :</b>
-    <table class="nb" style="width:92%;margin-left:40px"><tr><td><b>${box('POLYPLUS')}POLYPLUS PACKAGES (JB) SDN. BHD.</b></td><td><b>${box('PROPULP')}PROPULP PACKAGES SDN. BHD.</b></td><td><b>${box('Others')} Others:</b> <u>${esc(others) || '&nbsp;'.repeat(30)}</u></td></tr>
-    <tr><td><b>${box('PRESTIGES')}PRESTIGES PACKAGES SDN. BHD.</b></td><td><b>${box('MULTIVIEW')}MULTIVIEW PACKAGING SDN. BHD.</b></td><td></td></tr></table>
+    <table class="nb" style="width:94%;margin-left:30px">${[0, 2, 4, 6, 8].map(i => `<tr>${COMPANIES.slice(i, i + 2).map(c => `<td><b>${box(c)} ${esc(c.name.toUpperCase())}</b></td>`).join('')}</tr>`).join('')}
+      <tr><td colspan="2"><b>${others ? '☑' : '☐'} Others:</b> <u>${esc(others) || '&nbsp;'.repeat(30)}</u></td></tr></table>
+    ${sel ? `<div style="margin-left:30px;font-size:10px">Company No.: <b>${esc(sel.no)}</b></div>` : ''}
     <div style="color:#1f4e9c;font-size:10px"><b>Remarks :</b> The responsible personnel shall respond and complete the required actions within <b>five (5) working days</b> from the date the Product Non-Conformance Report is issued.</div></td></tr></table>
   <table class="nb" style="margin-top:6px"><tr><td><span class="lbl">TO</span>: ${esc(a.to)}</td><td style="width:260px"><span class="lbl2">ISSUE BY</span>: ${esc(a.issueBy)}</td></tr>
     <tr><td><span class="lbl">DEPT</span>: ${esc(a.dept)}</td><td><span class="lbl2">ISSUE DATE/TIME</span>: ${esc(isoDate(a.issueDate))} ${esc((a.issueDate || '').slice(11, 16))}</td></tr>
@@ -1036,7 +1055,7 @@ function detailHtml(a) {
   const f = (k, v) => `<div><span>${k}</span>${esc(v) || '–'}</div>`;
   let h = `<div class="hero"><small>${esc(a.customer)} · ${esc(a.dept)}</small><b>${esc(a.pncr)}</b><span class="${a.status === 'CLOSED' ? 'done' : ''}">${STEP[a.status]}</span></div>
     <section><h2>Issue Details</h2><div class="ro">
-    ${f('Subsidiaries', a.subsidiaries.join(', '))}${f('Issue Date/Time', a.issueDate.replace('T', ' '))}${f('To', a.to)}${f('Issue By', a.issueBy)}
+    ${f('Subsidiary', a.subsidiaries.map(x => { const c = companyOf(x); return c ? `${c.name} (${c.no})` : x; }).join(', '))}${f('Issue Date/Time', a.issueDate.replace('T', ' '))}${f('To', a.to)}${f('Issue By', a.issueBy)}
     ${f('Dept', a.dept)}${f('Shift', a.shift)}${f('S.O. No', a.soNo)}${f('Customer', a.customer)}${f('Model', a.model)}
     ${f('Stop Production', a.stopProduction)}${f('Stop Shipment', a.stopShipment)}${f('Release for Shipment', a.releaseForShipment)}</div></section>
     <section><h2>A.) Quality Finding</h2>${table(['No.', 'Defects', 'Lot Size', 'Defect Qty', 'Defect %'],
