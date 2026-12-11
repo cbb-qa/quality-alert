@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
 <script src="cordova.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quality Alert">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Quality Alert – Issue</title>
 <style>
   :root { --blue:#0b5cad; --line:#c9d2dc; --bg:#f3f6f9; --red:#c62828; }
@@ -345,7 +351,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Phone app version 11-Dec-2026 a</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Phone app version 11-Dec-2026 b</p>
 <nav class="tabbar"><button type="button" id="homeTab" class="on">🏠 Home</button><button type="button" id="dashTab">📊 Dashboard</button></nav>
 
 <script>
@@ -1092,6 +1098,7 @@ $('signOut').onclick = () => { saveAuth(null); sessionStorage.removeItem('qa-ski
   if (q.get('alert')) { await route(); openAlert(q.get('alert')); } else await home();
   announce(updateBell());
 })();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
