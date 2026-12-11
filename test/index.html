@@ -428,7 +428,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 m · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 n · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -692,7 +692,8 @@ $('newBtn').onclick = () => { $('msg').className = 'msg'; issueForm(); };
 // Group companies (QA "Certification Updated List on 2026-11-27.xlsx", MasterList). code = short code used in lists and old records.
 const COMPANIES = [
   { code: 'CBB', name: 'Century Bond Bhd.', no: '0228669-V / 199101018358' },
-  { code: 'PRB', name: 'Prestige Packages Sdn. Bhd.', no: '0258127-A / 199301003390', old: ['PRESTIGES PACKAGES SDN. BHD.'] },
+  { code: 'PRB', name: 'Prestige Packages Sdn. Bhd. (Paper Bag)', no: '0258127-A / 199301003390', old: ['PRESTIGES PACKAGES SDN. BHD.', 'PRESTIGE PACKAGES SDN. BHD.'] },
+  { code: 'BIB', name: 'Prestige Packages Sdn. Bhd. (BIB Bag)', no: '0258127-A / 199301003390' },
   { code: 'PPJB', name: 'Polyplus Packages (JB) Sdn. Bhd.', no: '1088167-P / 201401012088' },
   { code: 'PP', name: 'Pro Pulp Packages Sdn. Bhd.', no: '0627422-V / 200301025002', old: ['PROPULP PACKAGES SDN. BHD.'] },
   { code: 'MVP', name: 'Multiview Packaging Sdn. Bhd.', no: '0251963-W / 199201020459' },
@@ -704,7 +705,7 @@ const COMPANIES = [
 ];
 // Saved name -> company; also matches the upper-case names saved before 11-Dec-2026.
 const companyOf = n => { const u = String(n || '').toUpperCase(); return COMPANIES.find(c => c.name.toUpperCase() === u || (c.old || []).includes(u)); };
-console.assert(companyOf('PRESTIGES PACKAGES SDN. BHD.').code === 'PRB' && companyOf('POLYPLUS PACKAGES (JB) SDN. BHD.').code === 'PPJB' && !companyOf('Others: X'));
+console.assert(companyOf('PRESTIGES PACKAGES SDN. BHD.').code === 'PRB' && companyOf('Prestige Packages Sdn. Bhd. (BIB Bag)').code === 'BIB' && companyOf('POLYPLUS PACKAGES (JB) SDN. BHD.').code === 'PPJB' && !companyOf('Others: X'));
 document.querySelector('#sub option[value="Others"]').insertAdjacentHTML('beforebegin',
   COMPANIES.map(c => `<option value="${c.name}">${c.name} (${c.no.split(' / ')[0]})</option>`).join(''));
 const STEP = { PIC: 'Pending PIC Corrective Action', PM: 'Pending Production Manager', SM: 'Pending Sales Manager', QA: 'Pending QA Verification', CLOSED: 'Closed',
@@ -969,7 +970,7 @@ function isoHtml(a) {
     <td rowspan="3" class="c" style="border-left:none"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:17px">PRODUCT NON-CONFORMANCE REPORT</b></td>
     <td style="width:75px">Doc. No.</td><td style="width:110px">CBB-QAC-FM-019</td></tr><tr><td>Rev.</td><td>V02</td></tr><tr><td>Eff. Date</td><td>29-Dec-25</td></tr></table>
   <table style="margin-top:6px"><tr><td style="padding:2px 6px;line-height:15px"><b>Subsidiaries :</b>
-    <table class="nb" style="width:94%;margin-left:30px">${[0, 2, 4, 6, 8].map(i => `<tr>${COMPANIES.slice(i, i + 2).map(c => `<td><b>${box(c)} ${esc(c.name.toUpperCase())}</b></td>`).join('')}</tr>`).join('')}
+    <table class="nb" style="width:94%;margin-left:30px">${COMPANIES.map((_, i) => i).filter(i => i % 2 === 0).map(i => `<tr>${COMPANIES.slice(i, i + 2).map(c => `<td><b>${box(c)} ${esc(c.name.toUpperCase())}</b></td>`).join('')}</tr>`).join('')}
       <tr><td colspan="2"><b>${others ? '☑' : '☐'} Others:</b> <u>${esc(others) || '&nbsp;'.repeat(30)}</u></td></tr></table>
     ${sel ? `<div style="margin-left:30px;font-size:10px">Company No.: <b>${esc(sel.no)}</b></div>` : ''}
     <div style="color:#1f4e9c;font-size:10px"><b>Remarks :</b> The responsible personnel shall respond and complete the required actions within <b>five (5) working days</b> from the date the Product Non-Conformance Report is issued.</div></td></tr></table>
