@@ -246,6 +246,14 @@
   @media (max-width:700px) { .grid { grid-template-columns:1fr; } header .doc { display:none; }
     header { flex-wrap:wrap; } header h1 { font-size:16px; }
     .role { width:100%; flex-wrap:wrap; gap:4px 6px; } .role select { flex-basis:100%; font-size:16px; } }
+  /* Blue glass theme on every screen, matching the dashboard */
+  .hero { background:radial-gradient(120% 130% at 50% 0%, #2f6fe0 0%, #0d3a9e 50%, #06205e 100%) !important; color:#fff; border:0 !important; box-shadow:0 12px 30px rgba(6,32,94,.3); }
+  .hero small { color:rgba(255,255,255,.78) !important; }
+  .hero span { background:rgba(255,255,255,.16) !important; color:#fff !important; border:1px solid rgba(255,255,255,.22); }
+  .hero.sent { background:radial-gradient(120% 130% at 50% 0%, #34b36f 0%, #157043 55%, #0b4528 100%) !important; }
+  .menu button { background:#fff !important; border:1px solid #e6eaf2 !important; border-radius:22px !important; box-shadow:0 6px 24px rgba(16,24,40,.06) !important; }
+  .menu i { width:38px; height:38px; border-radius:50%; background:#eef2f8; display:grid; place-items:center; font-size:18px; margin-bottom:6px; }
+  .menu b { color:#0d3a9e; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
 </head>
@@ -386,7 +394,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 e</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 f</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on">📊 Dashboard</button><button type="button" id="homeTab">☰ Menu</button></nav>
 
 <script>
