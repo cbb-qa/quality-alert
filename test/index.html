@@ -428,7 +428,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 o · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 p · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -687,13 +687,9 @@ $('form').onsubmit = async e => {
   };
   const btn = e.submitter; if (btn) btn.disabled = true;
   try {
-    // Number taken from the latest data; if someone else took it first (409), take the next one.
-    for (let tries = 0; ; tries++) {
-      await refresh();
-      rec.pncr = nextPncr(new Date($('issueDate').value), load());
-      try { await insertAlerts([rec]); break; }
-      catch (err) { if (err.status !== 409 || tries >= 4) throw err; }
-    }
+    // The database gives the number (trigger pncr_assign_number), so people issuing at the same time never clash.
+    rec.pncr = 'NEW';
+    rec.pncr = (await insertAlerts([rec]))[0].pncr;
   } catch (err) { return showMsg('Not saved: ' + err.message, false); }
   finally { if (btn) btn.disabled = false; }
   if (draftId) await delDraft(draftId).catch(() => {}); // sent, so the draft is no longer needed
