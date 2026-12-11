@@ -130,6 +130,11 @@
   .bars div { display:grid; grid-template-columns:170px 1fr 34px; align-items:center; gap:8px; margin:8px 0; font-size:13px; }
   .bars i { display:block; height:10px; border-radius:999px; background:var(--ink); min-width:2px; } .bars b { text-align:right; }
   #dashView tr[data-p] { cursor:pointer; }
+  body.dash .role { display:none; }
+  #dashView [data-k] { cursor:pointer; } #dashView .tile[data-k]:hover, #dashView .tile.on { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink) inset; }
+  #dashView .bars div[data-k]:hover span, #dashView .bars div.on span { text-decoration:underline; font-weight:700; }
+  .dfilter { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:10px; } .dfilter select { width:100%; min-width:0; }
+  .dpick { display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .cancelX { position:absolute; top:8px; right:10px; background:#fff; border:1px solid #e3e6ec; color:#b3261e; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:600; box-shadow:none; }
   .draft { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #eef1f5; } .draft:first-child { border-top:none; }
   .draft div { flex:1; min-width:0; cursor:pointer; } .draft small { display:block; color:var(--muted); font-size:11px; }
@@ -191,6 +196,7 @@
     section { padding:10px 10px; margin-bottom:8px; border-radius:14px; } section h2 { font-size:13.5px; margin:0 0 6px; }
     main .grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 10px; } main .grid label { min-width:0; overflow-wrap:anywhere; }
     main .grid input, main .grid select, #defects input { width:100%; min-width:0; box-sizing:border-box; }
+    #dList tr { display:grid; grid-template-columns:auto 1fr; gap:0 10px; padding:7px 10px; margin-bottom:6px; border-radius:12px; font-size:12.5px; } #dList td { padding:1px 0; } #dList td::before { display:none; } #dList tr { grid-template-columns:auto 1fr auto; } #dList td:nth-child(3) { grid-row:2; color:var(--muted); } #dList td:nth-child(4) { grid-row:2; grid-column:2/4; color:var(--muted); } #dList td:nth-child(5) { grid-row:1; grid-column:3; font-size:11.5px; text-align:right !important; }
     #defects tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 8px; } #defects td:nth-child(-n+2) { grid-column:1/-1; } main .grid > span:empty { display:none; }
     main .grid label { font-size:10.5px; } main .grid input, main .grid select, #defects input { padding:5px 10px; margin-top:2px; } .role select { padding:1px 8px; }
     main .grid label:has(#pncr) { display:none; } /* number already shows in the card above */
@@ -352,8 +358,8 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 c · TEST</p>
-<nav class="tabbar"><button type="button" id="homeTab" class="on">🏠 Home</button><button type="button" id="dashTab">📊 Dashboard</button></nav>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 d · TEST</p>
+<nav class="tabbar"><button type="button" id="dashTab" class="on">📊 Dashboard</button><button type="button" id="homeTab">☰ Menu</button></nav>
 
 <script>
 // Shared data: Supabase table pncr_alerts (history since 2021 + new alerts).
@@ -629,6 +635,7 @@ function show(view) {
   ['homeView', 'masterView', 'issuerView', 'inboxView', 'detailView', 'sentView', 'dashView'].forEach(v => $(v).classList.toggle('hidden', v !== view));
   document.querySelector('.remarks').classList.toggle('hidden', view === 'sentView' || view === 'dashView' || view === 'homeView' || view === 'masterView');
   $('dashTab').classList.toggle('on', view === 'dashView'); $('homeTab').classList.toggle('on', view === 'homeView');
+  document.body.classList.toggle('dash', view === 'dashView'); // landing dashboard: history only, no role picker
 }
 
 let lastList = () => route(); // Back from an alert returns to the list it was opened from
@@ -672,25 +679,54 @@ function workDays(from, to = new Date()) {
 }
 // Upper-case so "Delamination" and "DELAMINATION" count as one.
 const top5 = list => Object.entries(list.map(x => String(x ?? '').trim().toUpperCase()).reduce((m, x) => (x && (m[x] = (m[x] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+// rows: [label, count, filterKey?]; a key makes the row tappable.
 const bars = rows => { const max = Math.max(1, ...rows.map(r => r[1]));
-  return `<div class="bars">${rows.map(([k, n]) => `<div><span>${esc(k)}</span><i style="width:${n / max * 100}%"></i><b>${n}</b></div>`).join('') || '–'}</div>`; };
+  return `<div class="bars">${rows.map(([k, n, key]) => `<div${key ? ` data-k="${esc(key)}"${dash.pick === key ? ' class="on"' : ''}` : ''}><span>${esc(k)}</span><i style="width:${n / max * 100}%"></i><b>${n}</b></div>`).join('') || '–'}</div>`; };
+// Dashboard filters: year / company / status pick from tiles and bars ("status:open", "defect:X", "cust:X", "year:2024", "month:03").
+const dash = { year: 'All', co: 'All', pick: '' };
+const defectsOf = a => (a.defects || []).map(x => String(x.defect ?? '').trim().toUpperCase()).filter(Boolean);
+const PICKS = {
+  status: (a, v) => v === 'open' ? !!NEXT[a.status] : v === 'late' ? !!NEXT[a.status] && workDays(a.issueDate) > 5 : a.status === v,
+  defect: (a, v) => defectsOf(a).includes(v), cust: (a, v) => String(a.customer ?? '').trim().toUpperCase() === v,
+  year: (a, v) => a.issueDate.startsWith(v), month: (a, v) => a.issueDate.slice(5, 7) === v,
+};
+const picked = (a, key) => { if (!key) return true; const i = key.indexOf(':'); return PICKS[key.slice(0, i)](a, key.slice(i + 1)); };
 async function dashboard() {
-  openPncr = null; lastList = dashboard; $('msg').className = 'msg'; show('dashView');
+  openPncr = null; lastList = drawDash; $('msg').className = 'msg'; show('dashView');
   $('dashView').innerHTML = '<section>Loading…</section>';
   try { await refresh(); } catch (err) { return showMsg(err.message, false); }
-  const all = load(), open = all.filter(a => NEXT[a.status]), old = all.filter(a => a.status === 'OLD').length;
-  const late = open.filter(a => workDays(a.issueDate) > 5);
-  const d = new Date(), month = `QR-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-`;
-  const tile = (k, n, c = '') => `<div class="tile ${c}"><small>${k}</small><b>${n}</b></div>`;
-  $('dashView').innerHTML = `<div class="tiles">${tile('Total', all.length)}${tile('Open', open.length)}${tile('Closed', all.filter(a => a.status === 'CLOSED').length)}${tile('Overdue &gt;5 days', late.length, late.length ? 'warn' : '')}${tile('This month', all.filter(a => a.pncr.startsWith(month)).length)}${old ? tile('Old not closed', old) : ''}</div>
-    <section><h2>Open alerts by step</h2>${bars([['PIC', 'PIC'], ['PM', 'Production Mgr'], ['SM', 'Sales Mgr'], ['QA', 'QA']].map(([k, label]) => [label, open.filter(a => a.status === k).length]))}</section>
-    <section><h2>Open alerts</h2><table><thead><tr><th>PNCR No.</th><th>Customer</th><th>Waiting at</th><th>Working days</th></tr></thead><tbody>${
-      open.map(a => [a, workDays(a.issueDate)]).sort((x, y) => y[1] - x[1]).map(([a, n]) =>
-        `<tr data-p="${esc(a.pncr)}"><td><b>${esc(a.pncr)}</b></td><td>${esc(a.customer)}</td><td>${STEP[a.status]}</td><td>${n > 5 ? `<b style="color:var(--red)">${n} (late)</b>` : n}</td></tr>`).join('')
-      || '<tr><td colspan="4">No open alerts.</td></tr>'}</tbody></table></section>
-    <section><h2>Alerts by year</h2>${bars(Object.entries(all.reduce((m, a) => (m[a.issueDate.slice(0, 4)] = (m[a.issueDate.slice(0, 4)] || 0) + 1, m), {})).sort())}</section>
-    <section><h2>Top defects</h2>${bars(top5(all.flatMap(a => (a.defects || []).map(x => x.defect))))}</section>
-    <section><h2>Top customers</h2>${bars(top5(all.map(a => a.customer)))}</section>`;
+  drawDash();
+}
+function drawDash() {
+  show('dashView');
+  const every = load(), years = [...new Set(every.map(a => a.issueDate.slice(0, 4)))].sort().reverse(), cos = [...new Set(every.map(coOf))].sort();
+  const all = every.filter(a => (dash.year === 'All' || a.issueDate.startsWith(dash.year)) && (dash.co === 'All' || coOf(a) === dash.co));
+  const open = all.filter(a => NEXT[a.status]), late = open.filter(a => workDays(a.issueDate) > 5), old = all.filter(a => a.status === 'OLD').length;
+  const tile = (k, n, key, c = '') => `<div class="tile ${c}${dash.pick === key ? ' on' : ''}" data-k="${key}"><small>${k}</small><b>${n}</b></div>`;
+  const opt = (v, cur) => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`;
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const count = (list, f) => Object.entries(list.reduce((m, a) => { for (const k of f(a)) m[k] = (m[k] || 0) + 1; return m; }, {}));
+  const trend = dash.year === 'All'
+    ? ['Alerts by year', count(all, a => [a.issueDate.slice(0, 4)]).sort().map(([y, n]) => [y, n, 'year:' + y])]
+    : ['Alerts by month', MON.map((m, i) => { const mm = String(i + 1).padStart(2, '0'); return [m, all.filter(a => a.issueDate.slice(5, 7) === mm).length, 'month:' + mm]; })];
+  const top = (f, p) => count(all, f).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => [k, n, p + k]);
+  const list = all.filter(a => picked(a, dash.pick)).sort((x, y) => y.issueDate.localeCompare(x.issueDate));
+  const pickName = !dash.pick ? 'All alerts' : dash.pick.replace(/^status:open$/, 'Open').replace(/^status:late$/, 'Overdue >5 days').replace(/^status:CLOSED$/, 'Closed').replace(/^status:OLD$/, 'Old not closed')
+    .replace(/^month:(\d\d)$/, (_, m) => MON[m - 1] + ' ' + dash.year).replace(/^\w+:/, '');
+  $('dashView').innerHTML = `<div class="dfilter"><select id="dYear"><option value="All">All years</option>${years.map(y => opt(y, dash.year)).join('')}</select>
+      <select id="dCo"><option value="All">All companies</option>${cos.map(c => opt(c, dash.co)).join('')}</select>
+      <button type="button" id="dReset">Reset</button></div>
+    <div class="tiles">${tile('Total', all.length, '')}${tile('Open', open.length, 'status:open')}${tile('Closed', all.filter(a => a.status === 'CLOSED').length, 'status:CLOSED')}${tile('Overdue &gt;5 days', late.length, 'status:late', late.length ? 'warn' : '')}${old ? tile('Old not closed', old, 'status:OLD') : ''}</div>
+    <section><h2>${trend[0]}</h2>${bars(trend[1])}</section>
+    <section><h2>Top defects</h2>${bars(top(defectsOf, 'defect:'))}</section>
+    <section><h2>Top customers</h2>${bars(top(a => [String(a.customer ?? '').trim().toUpperCase()].filter(Boolean), 'cust:'))}</section>
+    <section id="dList"><div class="dpick"><h2>${esc(pickName)} · ${list.length}</h2>${dash.pick ? '<button type="button" data-k="">✕ Clear</button>' : ''}</div>
+      <table><thead><tr><th>PNCR No.</th><th>Issued</th><th>Customer</th><th>Defect</th><th>Status</th></tr></thead><tbody>${
+      list.slice(0, 200).map(a => `<tr data-p="${esc(a.pncr)}"><td><b>${esc(a.pncr)}</b></td><td>${esc(a.issueDate.slice(0, 10))}</td><td>${esc(a.customer)}</td><td>${esc(defectsOf(a).join(', '))}</td><td>${NEXT[a.status] && workDays(a.issueDate) > 5 ? `<b style="color:var(--red)">${STEP[a.status]}</b>` : STEP[a.status]}</td></tr>`).join('')
+      || '<tr><td colspan="5">No alerts.</td></tr>'}</tbody></table>${list.length > 200 ? '<p style="font-size:12px;color:var(--muted)">Showing newest 200. Narrow with year, company or a tap above.</p>' : ''}</section>`;
+  $('dYear').onchange = e => { dash.year = e.target.value; dash.pick = ''; drawDash(); };
+  $('dCo').onchange = e => { dash.co = e.target.value; dash.pick = ''; drawDash(); };
+  $('dReset').onclick = () => { dash.year = 'All'; dash.co = 'All'; dash.pick = ''; drawDash(); };
 }
 $('dashTab').onclick = dashboard;
 
@@ -765,7 +801,12 @@ $('draftList').onclick = async e => {
   }
 };
 $('goWait').onclick = () => route(); $('goIssue').onclick = issueForm; $('goAll').onclick = () => route(true); $('goDash').onclick = dashboard;
-$('dashView').onclick = e => { const tr = e.target.closest('tr[data-p]'); if (tr) openAlert(tr.dataset.p); };
+$('dashView').onclick = e => {
+  const tr = e.target.closest('tr[data-p]'); if (tr) return openAlert(tr.dataset.p);
+  const k = e.target.closest('[data-k]'); if (!k) return;
+  dash.pick = dash.pick === k.dataset.k ? '' : k.dataset.k; drawDash();
+  if (dash.pick) $('dList').scrollIntoView({ behavior: 'smooth' });
+};
 $('role').onchange = async () => { $('msg').className = 'msg'; applyUser(); await home(); announce(updateBell()); };
 
 // Login email gives the name: jeevan@centurybond.com -> Jeevan, mei.ling@... -> Mei Ling.
@@ -1096,7 +1137,7 @@ $('signOut').onclick = () => { saveAuth(null); sessionStorage.removeItem('qa-ski
   const q = new URLSearchParams(location.search);
   if ([...$('role').options].some(o => o.value === q.get('role'))) $('role').value = q.get('role');
   resetForm(); applyUser();
-  if (q.get('alert')) { await route(); openAlert(q.get('alert')); } else await home();
+  if (q.get('alert')) { await route(); openAlert(q.get('alert')); } else await dashboard();
   announce(updateBell());
 })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
