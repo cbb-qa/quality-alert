@@ -428,7 +428,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 n · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 o · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -495,7 +495,23 @@ async function notify(pncr) {
     return j.sent ? ` Email sent to ${j.to}.` : ` (Email not sent: ${j.error || j.reason})`;
   } catch (err) { return ` (Email not sent: ${err.message})`; }
 }
-const insertAlerts = recs => sb('', { method: 'POST', body: JSON.stringify(recs.map(a => ({ pncr: a.pncr, status: a.status, data: a }))) });
+// Photos go to file storage (bucket pncr-photos, folder = table name); the alert keeps only the link.
+// Keeps every list load small: photos inside rows made each refresh download megabytes and time out.
+const PHOTO_URL = SB_URL.replace('/rest/v1/', '/storage/v1/object/').replace(/\/([^/]+)$/, '');
+async function upPhoto(p) {
+  if (!String(p).startsWith('data:')) return p; // already a link (or old saved photo)
+  const path = `pncr-photos/${SB_URL.split('/').pop()}/${crypto.randomUUID()}.jpg`;
+  const r = await fetch(`${PHOTO_URL}/${path}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'image/jpeg' }, body: await (await fetch(p)).blob() });
+  if (!r.ok) throw new Error(`Photo upload failed ${r.status}: ${(await r.text()).slice(0, 150)}`);
+  return `${PHOTO_URL}/public/${path}`;
+}
+async function withLinks(rec) {
+  const all = list => Promise.all((list || []).map(upPhoto));
+  rec.photos = await all(rec.photos);
+  for (const a of rec.actions || []) if (a.photos) a.photos = await all(a.photos);
+  return rec;
+}
+const insertAlerts = async recs => { for (const a of recs) await withLinks(a); return sb('', { method: 'POST', body: JSON.stringify(recs.map(a => ({ pncr: a.pncr, status: a.status, data: a }))) }); };
 let photos = [];
 
 // QR-YYMM-NN, running number restarts every month.
@@ -624,7 +640,7 @@ $('draftBtn').onclick = async e => {
   const btn = e.target, rec = { ...readForm(), pncr: draftId || 'DRAFT-' + Date.now(), status: 'DRAFT', savedAt: new Date().toISOString() };
   btn.disabled = true;
   try {
-    if (draftId) await sb(`?pncr=eq.${draftId}`, { method: 'PATCH', body: JSON.stringify({ data: rec, updated_at: rec.savedAt }) });
+    if (draftId) await sb(`?pncr=eq.${draftId}`, { method: 'PATCH', body: JSON.stringify({ data: await withLinks(rec), updated_at: rec.savedAt }) });
     else await insertAlerts([rec]);
     draftId = rec.pncr;
     showMsg('Draft saved. Nothing is sent yet. Continue any time from Home → My drafts.', true);
@@ -717,6 +733,7 @@ let openPncr = null;
 
 // Update only if the alert is still at the step this user saw, so two people cannot both move it.
 async function save(rec, fromStatus) {
+  await withLinks(rec);
   const rows = await sb(`?pncr=eq.${encodeURIComponent(rec.pncr)}&status=eq.${fromStatus}`,
     { method: 'PATCH', body: JSON.stringify({ status: rec.status, data: rec, updated_at: new Date().toISOString() }) });
   return rows.length === 1;
@@ -1099,7 +1116,8 @@ function openAlert(pncr) {
   const a = load().find(x => x.pncr === pncr); if (!a) return route();
   // shortcut: test stage has one login for every step, so opening an alert acts as whoever it is waiting for.
   // Go-live: each person's role comes from their login (staff list) and this line goes.
-  if (NEXT[a.status] && $('role').value !== a.status) { $('role').value = a.status; applyUser(); }
+  // window.fixedRole = true behaves like go-live (role from login, no switching); the routing test uses it.
+  if (!window.fixedRole && NEXT[a.status] && $('role').value !== a.status) { $('role').value = a.status; applyUser(); }
   openPncr = pncr; show('detailView');
   const role = $('role').value, mine = a.status === role;
   const lastReject = [...a.history].reverse().find(x => x.step.startsWith('Rejected'));
