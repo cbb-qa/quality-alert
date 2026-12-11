@@ -284,6 +284,7 @@
     header .bell { width:40px !important; height:40px !important; background:rgba(255,255,255,.14) !important; border:1px solid rgba(255,255,255,.22) !important; color:#fff !important; display:grid; place-items:center; box-shadow:none !important; }
     header .role { grid-column:1/-1 !important; grid-row:2 !important; background:rgba(255,255,255,.12) !important; border:1px solid rgba(255,255,255,.2) !important; color:rgba(255,255,255,.8) !important; }
     header .role b { color:#fff; }
+    header .role { display:none !important; } /* role comes from the step (test) or the login (go-live), never picked by hand */
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
@@ -428,7 +429,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 k · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 l · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -716,8 +717,8 @@ async function issueForm() { if ($('role').value !== 'ISSUER') { $('role').value
 async function home() {
   show('homeView'); openPncr = null; $('msg').className = 'msg';
   const role = $('role').value;
-  $('homeName').textContent = userName(); $('homeRole').textContent = $('role').selectedOptions[0].textContent;
-  $('goWait').classList.toggle('hidden', role === 'ISSUER');
+  $('homeName').textContent = userName(); $('homeRole').textContent = 'All roles (test stage)';
+  $('goWait').classList.add('hidden'); // test stage: Alerts tab lists everything; tapping one opens the right step
   try { await refresh(); } catch (err) { return showMsg(err.message, false); }
   $('homeWait').textContent = load().filter(a => a.status === role).length; $('homeAll').textContent = load().length;
   const mine = drafts.filter(d => d.issueBy === userName()).reverse();
@@ -1076,6 +1077,9 @@ const D = [{ k: 'finding', label: 'Findings/Comments' }, { k: 'date', type: 'dat
 
 function openAlert(pncr) {
   const a = load().find(x => x.pncr === pncr); if (!a) return route();
+  // shortcut: test stage has one login for every step, so opening an alert acts as whoever it is waiting for.
+  // Go-live: each person's role comes from their login (staff list) and this line goes.
+  if (NEXT[a.status] && $('role').value !== a.status) { $('role').value = a.status; applyUser(); }
   openPncr = pncr; show('detailView');
   const role = $('role').value, mine = a.status === role;
   const lastReject = [...a.history].reverse().find(x => x.step.startsWith('Rejected'));
