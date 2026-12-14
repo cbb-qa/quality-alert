@@ -427,7 +427,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 11-Dec-2026 p</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 14-Dec-2026 a</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -480,9 +480,11 @@ async function sb(query, opts = {}) {
   if (!r.ok) { const e = new Error(`Database error ${r.status}: ${(await r.text()).slice(0, 200)}`); e.status = r.status; throw e; }
   return r.json();
 }
+let lastChange = '';          // newest updated_at seen (server clock, trigger pncr_touch)
 let drafts = [];                 // unsent drafts (status DRAFT, number given only when sent)
 async function refresh() {
-  const rows = await sb('?select=data,status&order=created_at.asc');
+  const rows = await sb('?select=data,status,updated_at&order=created_at.asc');
+  lastChange = rows.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), lastChange);
   alerts = rows.filter(r => r.status !== 'DRAFT').map(r => r.data); drafts = rows.filter(r => r.status === 'DRAFT').map(r => r.data);
 }
 // Asks Supabase function pncr-notify to email this step (test stage: always to the tester's inbox).
@@ -1242,11 +1244,19 @@ $('bellPanel').onclick = e => { const p = e.target.closest('[data-p]'); if (p) {
 $('toast').onclick = () => { $('toast').classList.add('hidden'); openAlert($('toast').dataset.p); };
 document.addEventListener('click', e => { if (!e.target.closest('.bellbox')) $('bellPanel').classList.add('hidden'); });
 // shortcut: checks the database every 20 s while the app is open; use Supabase Realtime or Web Push if alerts must arrive with the app closed.
-setInterval(async () => {
-  try { await refresh(); } catch { return; }
+// Each check asks only "anything changed since last time?" (a few bytes); the full list loads only when something did.
+// Hidden app (other tab, phone locked) does not check at all. Full list every 20 s used ~3 GB/day per open device.
+async function poll() {
+  if (document.hidden) return;
+  try {
+    if (lastChange && !(await sb(`?select=updated_at&updated_at=gt.${encodeURIComponent(lastChange)}&limit=1`)).length) return;
+    await refresh();
+  } catch { return; }
   announce(updateBell());
   if (!$('inboxView').classList.contains('hidden')) lastList(); // keep the open list current
-}, 20000);
+}
+setInterval(poll, 20000);
+document.addEventListener('visibilitychange', poll); // catch up as soon as the app is opened again
 
 function showLogin(msg = '') { $('loginView').classList.remove('hidden'); $('loginMsg').textContent = msg; }
 $('googleBtn').onclick = googleLogin;
