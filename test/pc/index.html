@@ -24,6 +24,8 @@
   section { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px 18px; margin-bottom:16px; overflow-x:auto; }
   section h2 { font-size:15px; margin:0 0 12px; color:var(--blue); }
   .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px 20px; }
+  fieldset.v3 { border:1px solid rgba(127,127,127,.35); border-radius:10px; display:flex; flex-wrap:wrap; gap:6px 18px; padding:8px 12px; margin:0; } fieldset.v3 legend { font-size:12px; font-weight:700; } fieldset.v3 label { display:flex; flex-direction:row; align-items:center; gap:6px; font-weight:400; font-size:14px; text-transform:none; color:inherit; } fieldset.v3 input[type=text], fieldset.v3 input:not([type]) { width:140px; }
+  fieldset.v3 input[type=radio], fieldset.v3 input[type=checkbox] { width:18px !important; min-width:18px; height:18px; flex:none; margin:0; padding:0 !important; } fieldset.v3 label { white-space:nowrap; flex:0 0 auto; min-width:0 !important; width:auto !important; } fieldset.v3 label input:not([type]) { width:120px !important; flex:none; }
   label { display:flex; flex-direction:column; gap:4px; font-weight:600; font-size:12px; text-transform:uppercase; color:#445; }
   input, select, textarea { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:4px; background:#fff; }
   input:focus, select:focus { outline:2px solid #9cc3ea; border-color:var(--blue); }
@@ -690,6 +692,14 @@
     <section>
       <h2>Issue Details</h2>
       <div class="grid">
+        <fieldset class="v3" style="grid-column:1/-1"><legend class="req">1. Source</legend>
+          <label><input type="radio" name="src" value="Internal" checked> Internal</label><label><input type="radio" name="src" value="Supplier"> Supplier (SCAR)</label>
+          <label><input type="radio" name="src" value="Customer"> Customer Complaint</label><label><input type="radio" name="src" value="Others"> Others <input id="srcOther" style="width:140px"></label></fieldset>
+        <fieldset class="v3" style="grid-column:1/-1"><legend>2. Detection Stage</legend>
+          <label><input type="radio" name="det" value="Incoming"> Incoming</label><label><input type="radio" name="det" value="In-process"> In-process</label><label><input type="radio" name="det" value="Final"> Final</label><label><input type="radio" name="det" value="Customer"> Customer</label>
+          <label><input type="radio" name="det" value="Others"> Others <input id="detOther" style="width:140px"></label></fieldset>
+        <fieldset class="v3" style="grid-column:1/-1"><legend>3. Consequences</legend>
+          <label><input type="checkbox" name="con" value="Product Quality"> Product Quality</label><label><input type="checkbox" name="con" value="Product Food Safety"> Product Food Safety</label><label><input type="checkbox" name="con" value="Others"> Others <input id="conOther" style="width:140px"></label></fieldset>
         <label class="req">Subsidiary<select id="sub" required><option value="">– Select –</option>
 <option value="Others">Others</option></select></label>
         <label id="othersBox" class="hidden">Others – specify<input id="othersTxt" type="text"></label>
@@ -702,6 +712,10 @@
         <label>S.O. No<input id="soNo"></label>
         <label class="req">Customer<input id="customer" required></label>
         <label>Model<input id="model"></label>
+        <label>Batch No.<input id="batchNo"></label>
+        <label>DO No.<input id="doNo"></label>
+        <label>PO No.<input id="poNo"></label>
+        <label class="req" id="supplierBox" style="display:none">Supplier email <small>the PDF is emailed to the supplier</small><input id="supplierEmail" type="email" list="mailList"></label>
         <label class="req">PIC email <small>corrective action</small><input id="picEmail" type="email" list="mailList" required></label>
         <label class="req">QA Supervisor email <small>sorting report</small><input id="supEmail" type="email" list="mailList" required></label>
         <label class="req">Defect Group<select id="defectGroup" required><option value="">– Select –</option></select></label>
@@ -712,6 +726,7 @@
         <label>Stop Shipment (Y/N)<select id="stopShip"><option value="">–</option><option>Y</option><option>N</option></select></label>
         <label>Release for Shipment (Y/N)<select id="release"><option value="">–</option><option>Y</option><option>N</option></select></label>
       </div>
+      <label style="display:block;margin-top:12px">Detail Description <small>(date detected, production line, machine, shift, etc.)</small><textarea id="detail" rows="3" style="width:100%;box-sizing:border-box"></textarea></label>
       <datalist id="mailList"></datalist>
       <datalist id="deptList">
         <option>Production (Corrugator)</option><option>Production (Converting)</option><option>Printing</option>
@@ -745,7 +760,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 t · TEST · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 u · TEST · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -836,8 +851,9 @@ let photos = [];
 
 // QR-YYMM-NN, running number restarts every month. The test copy numbers QR-TEST-YYMM-NN (same rule in the database trigger).
 const NUM_PREFIX = 'QR-TEST-';
-function nextPncr(date, list) {
-  const prefix = `${NUM_PREFIX}${String(date.getFullYear()).slice(-2)}${String(date.getMonth() + 1).padStart(2, '0')}-`;
+const numPrefix = kind => (kind || 'QR') + NUM_PREFIX.slice(2); // ICAR-, CAR-, SCAR- (test copy: ICAR-TEST-, ...)
+function nextPncr(date, list, base = NUM_PREFIX) {
+  const prefix = `${base}${String(date.getFullYear()).slice(-2)}${String(date.getMonth() + 1).padStart(2, '0')}-`;
   const max = list.filter(a => a.pncr.startsWith(prefix))
                   .reduce((m, a) => Math.max(m, parseInt(a.pncr.slice(prefix.length)) || 0), 0); // old numbers can carry a suffix, e.g. "QR-2410-01 (PRB)"
   return prefix + String(max + 1).padStart(2, '0');
@@ -848,7 +864,7 @@ function localNow() {
   return d.toISOString().slice(0, 16);
 }
 function refreshPncr() {
-  $('pncr').value = $('heroPncr').textContent = nextPncr(new Date($('issueDate').value || Date.now()), load());
+  $('pncr').value = $('heroPncr').textContent = nextPncr(new Date($('issueDate').value || Date.now()), load(), numPrefix(KIND[srcVal()]));
   $('heroIssuer').textContent = userName();
 }
 
@@ -910,7 +926,7 @@ function resetForm() {
   $('form').reset(); $('othersBox').classList.add('hidden'); draftId = null;
   $('issueDate').value = localNow();
   $('shift').value = new Date().getHours() >= 8 && new Date().getHours() < 20 ? 'Day' : 'Night';
-  $('defects').innerHTML = ''; addRow(); photos = []; drawPhotos(); refreshPncr(); applyUser();
+  $('defects').innerHTML = ''; addRow(); photos = []; drawPhotos(); srcChanged(); applyUser();
 }
 $('resetBtn').onclick = () => { resetForm(); $('msg').className = 'msg'; };
 // Cancel: nothing is saved until "Issue Quality Alert", so just clear the form and go Home (ask first if something was typed).
@@ -936,7 +952,9 @@ function fillTest() {
   const t = TESTS[testNo++ % TESTS.length];
   $('sub').selectedIndex = t.sub + 1;
   ['to', 'dept', 'soNo', 'customer', 'model'].forEach(k => $(k).value = t[k]);
-  $('picEmail').value = 'pic@example.com'; $('supEmail').value = 'qa.supervisor@example.com'; // test only
+  $('picEmail').value = 'pic@example.com'; $('supEmail').value = 'qa.supervisor@example.com'; $('supplierEmail').value = 'supplier@example.com'; // test only
+  document.querySelector('input[name=det][value=In-process]').checked = true; document.querySelector('input[name=con][value="Product Quality"]').checked = true;
+  $('batchNo').value = 'B' + (1000 + testNo); $('detail').value = 'Detected at in-process check, line 2, day shift.';
   ['stopProd', 'stopShip', 'release'].forEach((k, i) => $(k).value = t.stop[i]);
   $('defectGroup').value = DEFECT_GROUPS[testNo % DEFECT_GROUPS.length]; $('extInt').value = testNo % 3 ? 'INTERNAL' : 'EXTERNAL'; $('cost').value = (testNo * 37.5).toFixed(2);
   $('defects').innerHTML = '';
@@ -954,7 +972,7 @@ const readForm = () => ({
   issueDate: $('issueDate').value, to: $('to').value.trim(), issueBy: $('issueBy').value.trim(),
   dept: $('dept').value.trim(), shift: $('shift').value, soNo: $('soNo').value.trim(), customer: $('customer').value.trim(),
   model: $('model').value.trim(), stopProduction: $('stopProd').value, stopShipment: $('stopShip').value, releaseForShipment: $('release').value,
-  picEmail: $('picEmail').value.trim(), supEmail: $('supEmail').value.trim(),
+  picEmail: $('picEmail').value.trim(), supEmail: $('supEmail').value.trim(), ...readV3(),
   defectGroup: $('defectGroup').value, extInt: $('extInt').value, cost: $('cost').value, weight: $('weight').value,
   defects: [...$('defects').rows].map(r => ({
     defect: r.querySelector('.d').value.trim(), lotSize: +r.querySelector('.lot').value || 0, defectQty: +r.querySelector('.qty').value || 0,
@@ -979,7 +997,7 @@ function openDraft(id) {
   $('sub').value = sub.startsWith('Others') ? 'Others' : companyOf(sub)?.name || ''; $('othersTxt').value = sub.replace(/^Others:\s*/, '');
   $('othersBox').classList.toggle('hidden', !sub.startsWith('Others'));
   [['issueDate', 'issueDate'], ['to', 'to'], ['dept', 'dept'], ['shift', 'shift'], ['soNo', 'soNo'], ['customer', 'customer'], ['model', 'model'],
-   ['stopProd', 'stopProduction'], ['stopShip', 'stopShipment'], ['release', 'releaseForShipment'], ['defectGroup', 'defectGroup'], ['extInt', 'extInt'], ['cost', 'cost'], ['weight', 'weight'], ['picEmail', 'picEmail'], ['supEmail', 'supEmail']].forEach(([id, k]) => { if (d[k]) $(id).value = d[k]; });
+   ['stopProd', 'stopProduction'], ['stopShip', 'stopShipment'], ['release', 'releaseForShipment'], ['defectGroup', 'defectGroup'], ['extInt', 'extInt'], ['cost', 'cost'], ['weight', 'weight'], ['picEmail', 'picEmail'], ['supEmail', 'supEmail']].forEach(([id, k]) => { if (d[k]) $(id).value = d[k]; }); fillV3(d);
   if (d.defects.length) $('defects').innerHTML = '';
   d.defects.forEach(x => { addRow(); const r = $('defects').lastElementChild;
     r.querySelector('.d').value = x.defect; r.querySelector('.lot').value = x.lotSize || ''; r.querySelector('.qty').value = x.defectQty || ''; });
@@ -989,7 +1007,7 @@ const delDraft = id => sb(`?pncr=eq.${id}`, { method: 'DELETE' });
 
 $('form').onsubmit = async e => {
   e.preventDefault();
-  const missing = ['issueDate', 'to', 'issueBy', 'dept', 'customer', 'picEmail', 'supEmail'].filter(id => !$(id).value.trim());
+  const ext = srcVal() === 'Supplier', missing = ['issueDate', 'to', 'issueBy', 'dept', 'customer', ...(ext ? ['supplierEmail'] : ['picEmail', 'supEmail'])].filter(id => !$(id).value.trim());
   const defects = [...$('defects').rows].map(r => ({
     defect: r.querySelector('.d').value.trim(), lotSize: +r.querySelector('.lot').value || 0, defectQty: +r.querySelector('.qty').value || 0,
   })).filter(d => d.defect);
@@ -999,7 +1017,8 @@ $('form').onsubmit = async e => {
   else if (missing.length) errs.push('Fill in all required (*) fields.');
   if (!subs.length) errs.push('Choose the subsidiary.');
   if (!defects.length) errs.push('Enter at least one defect.');
-  if (['picEmail', 'supEmail'].some(id => $(id).value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($(id).value.trim()))) errs.push('Check the PIC / QA Supervisor email.');
+  if (srcVal() === 'Others' && !$('srcOther').value.trim()) errs.push('Type the source after "Others".');
+  if (['picEmail', 'supEmail', 'supplierEmail'].some(id => $(id).value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($(id).value.trim()))) errs.push('Check the PIC / QA Supervisor email.');
   if (defects.some(d => d.defectQty > d.lotSize)) errs.push('Defect qty cannot exceed lot size.');
   if (errs.length) return showMsg(errs.join(' '), false);
 
@@ -1008,9 +1027,9 @@ $('form').onsubmit = async e => {
     subsidiaries: subs, issueDate: $('issueDate').value, to: $('to').value.trim(), issueBy: $('issueBy').value.trim(),
     dept: $('dept').value.trim(), shift: $('shift').value, soNo: $('soNo').value.trim(), customer: $('customer').value.trim(),
     model: $('model').value.trim(), stopProduction: $('stopProd').value, stopShipment: $('stopShip').value,
-    releaseForShipment: $('release').value, defects, photos, status: 'PIC', createdAt: new Date().toISOString(),
-    sort: { status: 'OPEN' }, // FM-010 sorting report runs in parallel with the corrective action (QA Supervisor)
-    history: [{ step: 'Issued', by: $('issueBy').value.trim(), at: new Date().toISOString() }],
+    releaseForShipment: $('release').value, defects, photos, status: ext ? 'EXT' : 'PIC', createdAt: new Date().toISOString(),
+    ...readV3(), sort: ext ? null : { status: 'OPEN' }, // FM-010 sorting report runs in parallel with the corrective action (QA Supervisor)
+    history: [{ step: ext ? 'Issued to supplier (SCAR)' : 'Issued', by: $('issueBy').value.trim(), at: new Date().toISOString() }],
   };
   const btn = e.submitter; if (btn) btn.disabled = true;
   try {
@@ -1021,11 +1040,36 @@ $('form').onsubmit = async e => {
   finally { if (btn) btn.disabled = false; }
   if (draftId) await delDraft(draftId).catch(() => {}); // sent, so the draft is no longer needed
   await refresh(); resetForm(); show('sentView');
-  rememberMails(rec.picEmail, rec.supEmail);
+  rememberMails(rec.picEmail, rec.supEmail, rec.supplierEmail);
+  if (ext) { await route(); openAlert(rec.pncr); return showMsg(`${rec.pncr} saved. Tap "Email / Share PDF" to send it to the supplier (${rec.supplierEmail}).`, true); }
   $('sentNo').textContent = rec.pncr; $('sentTo').textContent = `Sent to ${rec.to} (PIC) and the QA Supervisor (sorting) · ${rec.customer}`;
   showMsg(`Quality Alert ${rec.pncr} issued: corrective action to ${rec.to} (PIC), sorting report to the QA Supervisor.` + await notify(rec.pncr) + await notify(rec.pncr, 'sort'), true);
 };
 
+// ---- V03 boxes 1-3 and extra box 4 fields
+const KIND = { Internal: 'ICAR', Supplier: 'SCAR', Customer: 'CAR', Others: 'ICAR' };
+const srcVal = () => document.querySelector('input[name=src]:checked')?.value || 'Internal';
+const otherOf = (v, box) => (v === 'Others' ? 'Others: ' + $(box).value.trim() : v);
+function readV3() {
+  const src = srcVal(), det = document.querySelector('input[name=det]:checked')?.value || '';
+  return { rev: 'V03', kind: KIND[src], source: otherOf(src, 'srcOther'), detect: det && otherOf(det, 'detOther'),
+    conseq: [...document.querySelectorAll('input[name=con]:checked')].map(i => otherOf(i.value, 'conOther')),
+    batchNo: $('batchNo').value.trim(), doNo: $('doNo').value.trim(), poNo: $('poNo').value.trim(), detail: $('detail').value.trim(),
+    supplierEmail: src === 'Supplier' ? $('supplierEmail').value.trim() : '' };
+}
+function fillV3(d) {
+  const pick = (name, v, box) => { if (!v) return; const o = String(v).startsWith('Others') ? 'Others' : v; const i = document.querySelector(`input[name=${name}][value="${o}"]`); if (i) i.checked = true; if (o === 'Others') $(box).value = String(v).replace(/^Others:\s*/, ''); };
+  pick('src', d.source, 'srcOther'); pick('det', d.detect, 'detOther'); (d.conseq || []).forEach(c => pick('con', c, 'conOther'));
+  ['batchNo', 'doNo', 'poNo', 'detail', 'supplierEmail'].forEach(k => { if (d[k]) $(k).value = d[k]; }); srcChanged();
+}
+// Supplier (SCAR): no routing, so the PIC / QA Supervisor emails give way to the supplier email.
+function srcChanged() {
+  const ext = srcVal() === 'Supplier';
+  $('supplierBox').style.display = ext ? '' : 'none'; $('picEmail').closest('label').style.display = $('supEmail').closest('label').style.display = ext ? 'none' : '';
+  document.querySelector('#form button[type=submit]').textContent = ext ? 'Issue to Supplier (SCAR)' : 'Issue Quality Alert';
+  refreshPncr();
+}
+document.querySelectorAll('input[name=src]').forEach(i => i.addEventListener('change', srcChanged));
 // Emails typed before are offered again (this device only).
 function rememberMails(...list) {
   const old = JSON.parse(localStorage.getItem('qa-mails') || '[]');
@@ -1061,7 +1105,7 @@ const DEFECT_GROUPS = ['Wrong item / info / artwork', 'Delamination / bubble', '
   'Board warpage / material', 'Dimension / gap / joint', 'Strength (BCT / burst)', 'Damage / handling', 'Contamination / debris / marks', 'Quantity / packing', 'Other / appearance'];
 $('defectGroup').insertAdjacentHTML('beforeend', DEFECT_GROUPS.map(g => `<option>${g}</option>`).join(''));
 const STEP = { PIC: 'Pending PIC Corrective Action', PM: 'Pending Production Manager', SM: 'Pending Sales Manager', QA: 'Pending QA Verification', CLOSED: 'Closed',
-  OLD: 'Old record – not closed', VOID: 'Void (deleted by Admin)' }; // OLD: imported from the old register (status Open/Unconfirmed there), not in any inbox.
+  OLD: 'Old record – not closed', EXT: 'Sent to supplier – awaiting reply', VOID: 'Void (deleted by Admin)' }; // OLD: imported from the old register (status Open/Unconfirmed there), not in any inbox.
 const NEXT = { PIC: 'PM', PM: 'SM', SM: 'QA', QA: 'CLOSED' };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = iso => iso ? new Date(iso).toLocaleString('en-GB') : '';
@@ -1639,6 +1683,56 @@ function isoSort(a) {
   <p style="font-size:9px">Accepted lot QC verification: Gen. Insp. Lvl. II, AQL 0.25. *Reject Qty that decided to scrap, please issue In-House Disposition. **Rework Qty, please continue B.${so.remarks ? '<br><b>Remarks:</b> ' + esc(so.remarks) : ''}</p>
   <table class="nb" style="margin-top:10px"><tr>${sig('prepared', 'Prepared By (Leader/Supervisor)')}${sig('verified', 'Verified By (QC Inspector)')}${sig('apprProd', 'Approved By (Prod. Exec./Manager)')}${sig('apprQA', 'Approved By (QA Eng./Manager)')}</tr></table></div>`;
 }
+// CBB-QAC-FM-019 Rev V03 (two pages, as the Excel form), then extra photos and the FM-010 sorting report.
+function isoHtmlV3(a) {
+  const logo = document.querySelector('header img').src, sel = companyOf(a.subsidiaries[0]);
+  const lot = Math.max(0, ...a.defects.map(d => +d.lotSize || 0)), qty = a.defects.reduce((t, d) => t + (+d.defectQty || 0), 0);
+  const tick = on => (on ? '☑' : '☐'), date = v => esc(isoDate(v));
+  const head = `<table class="top"><tr><td rowspan="3" style="width:70px;text-align:center;border-right:none;padding:5px 4px"><img src="${logo}" style="height:40px;display:block;margin:0 auto"></td>
+    <td rowspan="3" class="c" style="border-left:none"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:17px">PRODUCT NON-CONFORMANCE REPORT</b></td>
+    <td style="width:75px">Doc. No.</td><td style="width:110px">CBB-QAC-FM-019</td></tr><tr><td>Rev.</td><td>V03</td></tr><tr><td>Eff. Date</td><td>01-Sep-26</td></tr></table>`;
+  // The V03 form lists four subsidiaries; any other company prints under "Others".
+  const four = [['PPJB', 'POLYPLUS PACKAGES (JB) SDN. BHD.'], ['PP', 'PROPULP PACKAGES SDN. BHD.'], ['PRB BIB', 'PRESTIGES PACKAGES SDN. BHD.'], ['MVP', 'MULTIVIEW PACKAGING SDN. BHD.']];
+  const inFour = sel && four.some(([c]) => c.split(' ').includes(sel.code));
+  const otherName = inFour ? '' : sel ? sel.name.toUpperCase() : (a.subsidiaries[0] || '').replace(/^Others:\s*/, '');
+  const subs = four.map(([c, n]) => `<span style="display:inline-block;width:49%">${tick(sel && c.split(' ').includes(sel.code))} ${n}</span>`).join('');
+  const bar = (title, opts) => `<table style="margin-top:6px"><tr><td style="width:150px"><b>${title}</b></td><td>${opts.map(([lbl, on]) => `<span style="display:inline-block;margin-right:20px">${tick(on)} ${lbl}</span>`).join('')}</td></tr></table>`;
+  const isOther = v => String(v || '').startsWith('Others'), oth = v => (isOther(v) ? 'Others: ' + esc(String(v).replace(/^Others:\s*/, '')) : 'Others:');
+  const sec = (title, hint, body) => `<table style="margin-top:8px"><tr><td style="background:#d9d9d9"><b>${title}</b>${hint ? ` <i style="font-size:9px">${hint}</i>` : ''}</td></tr><tr><td style="padding:4px 6px;vertical-align:top">${body}</td></tr></table>`;
+  const rowsT = (list, n) => `<table class="nb"><tr><td></td><td style="width:90px"><u>PIC</u></td><td style="width:80px"><u>Date</u></td><td style="width:55px"><u>Status</u></td></tr>${pad(list || [], n).map((r, i) =>
+    `<tr${r ? '' : ' class="pad"'}><td>${r ? `${i + 1}. ${esc(r.action)}` : '&nbsp;'}</td><td>${esc(r?.who)}</td><td>${r ? date(r.date) : ''}</td><td>${esc(r?.status)}</td></tr>`).join('')}</table>`;
+  const by = re => [...a.history].reverse().find(h => re.test(h.step)) || {};
+  const pm = by(/^Approved by Production/), sm = by(/^Approved by Sales/), qa = by(/closed/i);
+  const due = (() => { const d = new Date((a.issueDate || '').slice(0, 10)); if (isNaN(d)) return ''; let n = 0; while (n < 5) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n++; } return d.toISOString().slice(0, 10); })();
+  const w = a.why || { w: [] }, v = a.verify || {}, con = a.conseq || [];
+  const info = [['Issue By', a.issueBy], ['Issue To', a.to], ['', ''], ['Part Name', [a.model, a.customer && `(${a.customer})`].filter(Boolean).join(' ')], ['Batch No.', a.batchNo], ['DO No.', a.doNo],
+    ['SO No.', a.soNo], ['PO No.', a.poNo], ['Lot Quantity', lot ? lot.toLocaleString('en-US') : ''], ['Defect Quantity', qty ? qty.toLocaleString('en-US') : ''], ['Defect %', lot ? (qty / lot * 100).toFixed(2) + '%' : '']];
+  const box = `style="background:#8496b0;color:#fff;text-align:center;width:80px"`;
+  return `<div class="iso"><style>${ISO_CSS}.iso .v3s td{border:none;padding:1px 4px}</style>${head}
+  <table class="nb" style="margin-top:6px"><tr><td style="width:60%;border:1.5px solid #000;padding:4px 6px"><b>Subsidiaries :</b><div style="margin-left:6px">${subs}<span>${tick(!inFour && !!otherName)} Others: ${esc(otherName)}</span></div></td>
+    <td style="text-align:right;padding-left:10px;line-height:20px"><b>PNCR No. :</b> ${esc(a.pncr)}<br><b>Issued Date :</b> ${date(a.issueDate)}<br><b>Target Replied Date :</b> ${date(due)}<br><i style="font-size:9px">Within five (5) working days</i></td></tr></table>
+  ${bar('1. SOURCE', [['Internal', a.source === 'Internal'], ['Supplier (SCAR)', a.source === 'Supplier'], ['Customer Complaint', a.source === 'Customer'], [oth(a.source), isOther(a.source)]])}
+  ${bar('2. DETECTION STAGE', [['Incoming', a.detect === 'Incoming'], ['In-process', a.detect === 'In-process'], ['Final', a.detect === 'Final'], ['Customer', a.detect === 'Customer'], [oth(a.detect), isOther(a.detect)]])}
+  ${bar('3. CONSEQUENCES', [['Product Quality', con.includes('Product Quality')], ['Product Food Safety', con.includes('Product Food Safety')], [oth(con.find(isOther)), con.some(isOther)]])}
+  ${sec('4. PROBLEM IDENTIFICATION', '(e.g.: date detected, production line, machine, shift, etc.)', `<table class="nb"><tr><td style="width:44%;vertical-align:top"><table class="nb v3s">${info.map(([k, x]) =>
+    `<tr><td style="width:95px">${k}</td><td>${k ? ': ' + esc(x) : '&nbsp;'}</td></tr>`).join('')}</table></td>
+    <td style="vertical-align:top;border-left:1px solid #000;padding-left:6px"><b>Detail Description:</b><div>${esc(a.detail || a.defects.map(d => d.defect).join(', '))}</div>
+    <div style="display:flex;gap:4px;margin-top:6px">${a.photos.slice(0, 4).map(p => `<img src="${p}" style="width:24%;height:105px;object-fit:cover">`).join('')}</div></td></tr></table>`)}
+  ${sec('5. IMMEDIATE CONTAINMENT / CORRECTION', '(with PIC, Completion Date, Status)', `<i style="font-size:9px"><b>(e.g.: Product traceability, stop production, on-hold stock, Customer notification, Supplier notification, Sorting 100%, Other)</b></i>${rowsT(a.containment, 4)}`)}
+  ${sec('6. ROOT CAUSE ANALYSIS', '(Conduct a detailed RCA using 5 Whys, Fishbone Analysis, or other appropriate tools)', `<i style="font-size:9px"><b>(Please attach the detailed investigation reports as supporting evidence)</b></i>
+    <table class="nb v3s" style="margin-top:2px"><tr><td ${box}>WHAT?</td><td style="border-bottom:1px solid #556">${esc(w.what)}</td></tr><tr><td></td><td>&nbsp;</td></tr>
+    ${[0, 1, 2, 3, 4].map(i => `<tr><td ${box}>Why #${i + 1}</td><td style="border-bottom:1px solid #556">${esc(w.w[i]?.q)}</td></tr><tr><td colspan="2">${w.w[i]?.a ? '• ' + esc(w.w[i].a) : '&nbsp;'}</td></tr>`).join('')}</table>`)}
+  <div class="html2pdf__page-break"></div><div style="padding-top:6px">${head}</div>
+  ${sec('7. CORRECTIVE ACTION', '(with PIC, Target Date, Status)', `<i style="font-size:9px"><b>(Action to eliminate the cause of a nonconformity and to prevent recurrence.)</b></i>${rowsT(a.actions, 4)}`)}
+  ${sec('8. PREVENTIVE ACTION', '(with PIC, Target Date, Status)', `<i style="font-size:9px"><b>(Action to eliminate the cause of a potential nonconformity or other potential undesirable situation)</b></i>${rowsT(a.preventive, 4)}`)}
+  <table style="margin-top:8px"><tr><td colspan="2" style="background:#d9d9d9"><b>9. VERIFICATION</b> <i style="font-size:9px">(Follow-up Effectiveness)</i></td></tr>
+    <tr><td>Effectiveness : &nbsp; ${tick(v.eff === 'Yes')} Yes, closed &nbsp; &nbsp; ${tick(v.eff === 'No')} No - open new PNCR: <u>${esc(v.newPncr || '')}</u></td><td style="width:180px"><b>DATE :</b> ${date(v.date)}</td></tr>
+    <tr><td style="height:40px;vertical-align:top">Objective Evidence(s) :<div>${esc(v.evidence || '')}</div></td><td style="vertical-align:top"><b>VERIFIED BY (QA) :</b><div>${esc(v.by || '')}</div></td></tr></table>
+  <table style="margin-top:8px"><tr><td colspan="4" style="background:#d9d9d9"><b>10. ACKNOWLEDGEMENT</b> <i style="font-size:9px">(Multiple signatories may be required based on the issue scope and impact)</i></td></tr>
+    <tr>${[['QA:', qa.by || a.issueBy, qa.at || a.history[0]?.at], ['PRODUCTION:', pm.by, pm.at], ['MARKETING/SALES:', sm.by, sm.at], ['PROCUREMENT:', '', '']].map(([k, n, t]) =>
+      `<td style="width:25%;height:50px;vertical-align:top"><b>${k}</b><div style="margin-top:6px">${esc(n || '')}</div><small>${date(t)}</small></td>`).join('')}</tr></table>
+  ${isoPhotos({ ...a, photos: a.photos.slice(4) })}${a.sort?.status === 'DONE' ? isoSort(a) : ''}</div>`;
+}
 // Page 2+: defect photos, then C2 action photos labelled by row (ISO form page 1 unchanged).
 function isoPhotos(a) {
   const acts = (a.actions || []).map((r, i) => [i + 1, r.photos || []]).filter(([, p]) => p.length);
@@ -1656,7 +1750,7 @@ async function makePdf(pncr = openPncr) {
   if (a.scan) { const r = await fetch(a.scan); if (!r.ok) throw new Error('Scanned form not found (' + r.status + ')'); return new File([await r.blob()], name, { type: 'application/pdf' }); }
   const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:1200px;border:0';
   document.body.append(fr);
-  const d = fr.contentDocument; d.open(); d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff">${isoHtml(a)}</body></html>`); d.close();
+  const d = fr.contentDocument; d.open(); d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff">${a.rev === 'V03' ? isoHtmlV3(a) : isoHtml(a)}</body></html>`); d.close();
   // iPhone Safari ignores scrollY:0 at times, so render from the top and scroll back after.
   const y = window.scrollY; window.scrollTo(0, 0);
   let blob;
@@ -1666,7 +1760,7 @@ async function makePdf(pncr = openPncr) {
     // Page 1 must hold the whole form (A4 281 x 194 mm inside the 8 mm margins). Long root causes or actions make rows taller,
     // so drop spare blank rows (keep one per table) from the table with the most until the signatures fit on page 1.
     const iso = d.querySelector('.iso'), sig = d.querySelector('.sig'), limit = iso.offsetWidth * 281 / 194 - 12;
-    while (sig.getBoundingClientRect().bottom - iso.getBoundingClientRect().top > limit) {
+    while (sig && sig.getBoundingClientRect().bottom - iso.getBoundingClientRect().top > limit) {
       const t = [...d.querySelectorAll('.iso table')].map(x => x.querySelectorAll('tr.pad')).filter(p => p.length > 1).sort((x, y) => y.length - x.length)[0];
       if (!t) break; t[t.length - 1].remove();
     }
@@ -1694,7 +1788,8 @@ $('shareBtn').onclick = e => busy(e.target, async () => {
   if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], title: file.name, text: `Quality Alert ${openPncr}` });
   // PC: browsers cannot attach files to an email link, so save the PDF and open a blank email to attach it.
   download(file);
-  location.href = `mailto:?subject=${encodeURIComponent('Quality Alert ' + openPncr)}&body=${encodeURIComponent('Please find attached Quality Alert ' + openPncr + ' (PDF).')}`;
+  const to = load().find(x => x.pncr === openPncr)?.supplierEmail || '';
+  location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Quality Alert ' + openPncr)}&body=${encodeURIComponent('Please find attached Quality Alert ' + openPncr + ' (PDF).')}`;
   showMsg(`PDF saved to Downloads. Attach "${file.name}" to the email.`, true);
 });
 
@@ -1714,12 +1809,20 @@ function detailHtml(a) {
     <section><h2>A.) Quality Finding</h2>${table(['No.', 'Defects', 'Lot Size', 'Defect Qty', 'Defect %'],
       a.defects.map(d => [d.defect, d.lotSize, d.defectQty, d.lotSize ? (d.defectQty / d.lotSize * 100).toFixed(2) + '%' : '0.00%']))}
     ${a.photos.length ? `<div class="photos">${a.photos.map((p, i) => `<figure><a href="${p}" target="_blank"><img src="${p}" alt="Defect photo ${i + 1}"></a></figure>`).join('')}</div>` : ''}</section>`;
+  if (a.rev === 'V03') {
+    h += `<section><h2>1 – 4. Source and Problem</h2><div class="ro">${f('1. Source', a.source)}${f('2. Detection Stage', a.detect)}${f('3. Consequences', (a.conseq || []).join(', '))}${f('Batch No.', a.batchNo)}${f('DO No.', a.doNo)}${f('PO No.', a.poNo)}${a.supplierEmail ? f('Supplier email', a.supplierEmail) : ''}</div>${a.detail ? `<p><b>Detail Description:</b> ${esc(a.detail)}</p>` : ''}${a.replyPdf ? `<p><a href="${a.replyPdf}" target="_blank">📄 Supplier reply (PDF)</a></p>` : ''}</section>`;
+    if (a.containment) h += `<section><h2>5. Immediate Containment / Correction</h2>${table(['No.', 'Action', 'PIC', 'Date', 'Status'], a.containment.map(r => [r.action, r.who, r.date, r.status]))}</section>`;
+    if (a.why) h += `<section><h2>6. Root Cause Analysis</h2><p><b>WHAT?</b> ${esc(a.why.what)}</p>${table(['No.', 'Why?', 'Because'], a.why.w.filter(x => x.q || x.a).map(x => [x.q, x.a]))}</section>`;
+  }
   if (a.sort?.status === 'DONE') h += sortView(a.sort);
   else if (a.sort?.status === 'OPEN' && NEXT[a.status]) h += `<section><h2>Sorting &amp; Rework Report (FM-010)</h2><p>⏳ Waiting for the QA Supervisor (form below).</p></section>`;
-  if (a.rootCauses) h += `<section><h2>C.) Corrective Action</h2><h3>C1. Root Cause</h3>${table(['No.', 'Root Cause'], a.rootCauses.map(r => [r]))}
+  if (a.rev === 'V03') {
+    if (a.why) h += `<section><h2>7. Corrective Action</h2>${table(['No.', 'Action', 'PIC', 'Target Date', 'Status'], (a.actions || []).map(r => [r.action, r.who, r.date, r.status]))}<h2>8. Preventive Action</h2>${table(['No.', 'Action', 'PIC', 'Target Date', 'Status'], (a.preventive || []).map(r => [r.action, r.who, r.date, r.status]))}</section>`;
+    if (a.verify) h += `<section><h2>9. Verification</h2><p>Effectiveness: <b>${a.verify.eff === 'Yes' ? 'Yes, closed' : 'No – new PNCR ' + esc(a.verify.newPncr)}</b> · ${esc(a.verify.date)} · Verified by ${esc(a.verify.by)}</p>${a.verify.evidence ? `<p>${esc(a.verify.evidence)}</p>` : ''}</section>`;
+  } else if (a.rootCauses) h += `<section><h2>C.) Corrective Action</h2><h3>C1. Root Cause</h3>${table(['No.', 'Root Cause'], a.rootCauses.map(r => [r]))}
     <h3>C2. Action Taken</h3>${table(['No.', 'Corrective Action', 'Date Implement', 'Who Responsible', 'Photo'], a.actions.map(r => [r.action, r.date, r.who,
       { html: `<div class="thumbs">${(r.photos || []).map((p, i) => `<a href="${p}" target="_blank"><img src="${p}" alt="Action photo ${i + 1}"></a>`).join('')}</div>` }]))}</section>`;
-  if (a.verification) h += `<section><h2>D.) Corrective Action Verification (QA Department)</h2>${table(['No.', 'Findings/Comments', 'Date Verified', 'Auditee Name'], a.verification.map(r => [r.finding, r.date, r.auditee]))}
+  if (a.verification && a.rev !== 'V03') h += `<section><h2>D.) Corrective Action Verification (QA Department)</h2>${table(['No.', 'Findings/Comments', 'Date Verified', 'Auditee Name'], a.verification.map(r => [r.finding, r.date, r.auditee]))}
     ${a.closeDate ? `<p><b>Close Date:</b> ${esc(a.closeDate)}</p>` : ''}</section>`;
   h += `<section><h2>E.) Acknowledgement / History</h2><ul class="hist">${a.history.map(x =>
     `<li><b>${esc(x.step)}</b> – ${esc(x.by)} – ${fmt(x.at)}${x.comment ? `<br><i>${esc(x.comment)}</i>` : ''}</li>`).join('')}</ul></section>`;
@@ -1798,6 +1901,50 @@ async function saveSort() {
   await route(); showMsg(`${a.pncr}: sorting report submitted.`, true);
 }
 const C1 = [{ k: 'cause', label: 'Root Cause' }];
+const ST = { k: 'status', type: 'sel', opts: ['Open', 'Closed'], label: 'Status' };
+const V5 = [{ k: 'action', label: 'Containment / Correction' }, { k: 'who', label: 'PIC' }, { k: 'date', type: 'date', label: 'Completion Date' }, ST];
+const V7 = [{ k: 'action', label: 'Corrective Action' }, { k: 'who', label: 'PIC' }, { k: 'date', type: 'date', label: 'Target Date' }, ST, { k: 'photos', type: 'photo', label: 'Photo' }];
+const V8 = [{ k: 'action', label: 'Preventive Action' }, { k: 'who', label: 'PIC' }, { k: 'date', type: 'date', label: 'Target Date' }, ST];
+function picFormV3(a) {
+  const w = a.why || {}, q = (w.w || []);
+  return `<h3>5. Immediate Containment / Correction</h3><p style="font-size:12px;opacity:.75">e.g. product traceability, stop production, on-hold stock, customer/supplier notification, sorting 100%</p>${editTable('c5', V5, a.containment || [])}
+    <h3>6. Root Cause Analysis (5 Whys)</h3><div class="grid"><label style="grid-column:1/-1">WHAT? Problem<input id="whyWhat" value="${esc(w.what ?? a.defects.map(d => d.defect).join(', '))}"></label>
+    ${[0, 1, 2, 3, 4].map(i => `<label>Why #${i + 1} – question<input id="whyQ${i}" value="${esc(q[i]?.q)}"></label><label>Why #${i + 1} – answer (because)<input id="whyA${i}" value="${esc(q[i]?.a)}"></label>`).join('')}</div>
+    <h3>7. Corrective Action</h3>${editTable('c7', V7, a.actions || [])}
+    <h3>8. Preventive Action</h3>${editTable('c8', V8, a.preventive || [])}`;
+}
+function qaFormV3(a) {
+  const v = a.verify || {};
+  return `<section><h2>9. Verification (Follow-up Effectiveness)</h2><div class="grid">
+    <fieldset class="v3" style="grid-column:1/-1"><legend class="req">Effectiveness</legend><label><input type="radio" name="eff" value="Yes"${v.eff === 'Yes' ? ' checked' : ''}> Yes, closed</label>
+      <label><input type="radio" name="eff" value="No"${v.eff === 'No' ? ' checked' : ''}> No – open new PNCR: <input id="effNew" style="width:150px" value="${esc(v.newPncr)}"></label></fieldset>
+    <label style="grid-column:1/-1">Objective Evidence(s)<textarea id="effEvidence" rows="3">${esc(v.evidence)}</textarea></label>
+    <label class="req">Date<input id="effDate" type="date" value="${esc(v.date || new Date().toISOString().slice(0, 10))}"></label><label>Verified by (QA)<input id="signName" readonly></label>
+    <label style="grid-column:1/-1">Comment (required to reject)<input id="comment"></label></div>
+    <div class="actions" style="margin-top:12px"><button type="button" data-do="reject">Reject back to PIC</button><button type="button" class="primary" data-do="close">Accept &amp; Close</button></div></section>`;
+}
+// Supplier (SCAR): sent by email, closed by QA when the reply comes back (reply PDF kept with the record).
+function extForm(a) {
+  return `<section><h2>Supplier Reply</h2><p>Sent to ${esc(a.supplierEmail || 'the supplier')}. Use <b>Email / Share PDF</b> above to send or resend it.</p>
+    <div class="grid"><label>Supplier reply (PDF, optional)<input id="extReply" type="file" accept="application/pdf"></label><label>Reply received date<input id="extDate" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
+    <label style="grid-column:1/-1">Comment<input id="comment"></label></div>
+    <div class="actions" style="margin-top:12px"><button type="button" class="primary" data-do="extClose">Supplier replied – Close</button></div></section>`;
+}
+async function extClose() {
+  try { await refresh(); } catch (err) { return showMsg(err.message, false); }
+  const a = load().find(x => x.pncr === openPncr); if (!a || a.status !== 'EXT') return showMsg('This report was already closed. Refresh the list.', false);
+  const name = userName(); if (!name) return showMsg('Enter your name in the Name box at the top to sign.', false);
+  const file = $('extReply').files[0], at = new Date().toISOString();
+  if (file) { // same public bucket and random names as the scanned forms
+    const path = `pncr-scans/${SB_URL.split('/').pop()}/${crypto.randomUUID()}.pdf`;
+    const r = await fetch(`${PHOTO_URL}/${path}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/pdf' }, body: file });
+    if (!r.ok) return showMsg('Reply PDF not uploaded: ' + r.status, false);
+    a.replyPdf = `${PHOTO_URL}/public/${path}`;
+  }
+  a.status = 'CLOSED'; a.closeDate = $('extDate').value || at.slice(0, 10); a.history.push({ step: 'Supplier replied – closed (QA)', by: name, comment: $('comment').value.trim(), at });
+  try { if (!await save(a, 'EXT')) return showMsg('Not saved: this report changed meanwhile. Refresh.', false); } catch (err) { return showMsg('Not saved: ' + err.message, false); }
+  await route(); showMsg(`${a.pncr}: closed.`, true);
+}
 const C2 = [{ k: 'action', label: 'Corrective Action' }, { k: 'date', type: 'date', label: 'Date Implement' }, { k: 'who', label: 'Who Responsible (Name/Dept)' }, { k: 'photos', type: 'photo', label: 'Photo' }];
 const D = [{ k: 'finding', label: 'Findings/Comments' }, { k: 'date', type: 'date', label: 'Date Verified' }, { k: 'auditee', label: 'Auditee Name' }];
 
@@ -1812,12 +1959,12 @@ function openAlert(pncr) {
   const role = $('role').value, mine = a.status === role;
   const lastReject = [...a.history].reverse().find(x => x.step.startsWith('Rejected'));
   // Hide C/D in read-only view while this role is editing them.
-  $('detail').innerHTML = detailHtml(role === 'PIC' && mine ? { ...a, rootCauses: null } : role === 'QA' && mine ? { ...a, verification: null } : a);
+  $('detail').innerHTML = detailHtml(role === 'PIC' && mine ? { ...a, rootCauses: null, why: null } : role === 'QA' && mine ? { ...a, verification: null, verify: null } : a);
   let h = '';
   if (mine && role === 'PIC') {
-    h = `<section><h2>C.) Corrective Action</h2>${a.status === 'PIC' && lastReject ? `<div class="note"><b>Returned:</b> ${esc(lastReject.comment)}</div>` : ''}
-      <h3>C1. Root Cause</h3>${editTable('c1', C1, (a.rootCauses || []).map(c => ({ cause: c })))}
-      <h3>C2. Action Taken</h3>${editTable('c2', C2, a.actions || [])}
+    h = `<section><h2>${a.rev === 'V03' ? 'PIC Reply (5 – 8)' : 'C.) Corrective Action'}</h2>${a.status === 'PIC' && lastReject ? `<div class="note"><b>Returned:</b> ${esc(lastReject.comment)}</div>` : ''}
+      ${a.rev === 'V03' ? picFormV3(a) : `<h3>C1. Root Cause</h3>${editTable('c1', C1, (a.rootCauses || []).map(c => ({ cause: c })))}
+      <h3>C2. Action Taken</h3>${editTable('c2', C2, a.actions || [])}`}
       <label>Signed by (login name)<input id="signName" readonly></label>
       <div class="actions"><button type="button" class="primary" data-do="submit">Submit to Production Manager</button></div></section>`;
   } else if (mine && (role === 'PM' || role === 'SM')) {
@@ -1825,12 +1972,15 @@ function openAlert(pncr) {
       <div class="grid"><label>Signed by (login name)<input id="signName" readonly></label><label>Comment (required to reject)<input id="comment"></label></div>
       <div class="actions" style="margin-top:12px"><button type="button" data-do="reject">Reject back to PIC (comment required)</button>
       <button type="button" class="primary" data-do="approve">Sign &amp; Approve</button></div></section>`;
+  } else if (mine && role === 'QA' && a.rev === 'V03') {
+    h = qaFormV3(a);
   } else if (mine && role === 'QA') {
     h = `<section><h2>D.) Corrective Action Verification (QA Department)</h2>${editTable('d', D, a.verification || [])}
       <div class="grid"><label>Signed by (login name)<input id="signName" readonly></label><label>Comment (required to reject)<input id="comment"></label></div>
       <div class="actions" style="margin-top:12px"><button type="button" data-do="reject">Reject back to PIC</button>
       <button type="button" class="primary" data-do="close">Accept &amp; Close</button></div></section>`;
   }
+  if (a.status === 'EXT') h = extForm(a);
   if (a.sort?.status === 'OPEN' && NEXT[a.status]) h += sortForm(a); // parallel: QA Supervisor fills FM-010 whatever step the alert is at
   $('action').innerHTML = h; numberRows(); applyUser();
   $('histMoved')?.remove(); const hist = $('detail').querySelector('.hist')?.closest('section'); if (hist) { hist.id = 'histMoved'; $('action').after(hist); } // E.) History always last, after the step form (outside #action, which print hides)
@@ -1841,7 +1991,7 @@ $('action').addEventListener('click', e => {
   if (t.dataset.add) { const tb = $(t.dataset.add); tb.insertAdjacentHTML('beforeend', editRow(JSON.parse(tb.dataset.cols), {})); return numberRows(); }
   if (t.classList.contains('pdel')) { const box = t.closest('.thumbs'), list = JSON.parse(box.dataset.v); list.splice(+t.dataset.i, 1); return setThumbs(box, list); }
   if (t.classList.contains('del')) { const tb = t.closest('tbody'); if (tb.rows.length > 1) t.closest('tr').remove(); return numberRows(); }
-  if (t.dataset.do) t.dataset.do === 'sort' ? saveSort() : act(t.dataset.do);
+  if (t.dataset.do) t.dataset.do === 'sort' ? saveSort() : t.dataset.do === 'extClose' ? extClose() : act(t.dataset.do);
 });
 $('action').addEventListener('change', async e => {
   if (!('photo' in e.target.dataset)) return;
@@ -1864,15 +2014,34 @@ async function act(what) {
     if (!comment) return showMsg('Enter a comment to say why it is rejected.', false);
     a.status = 'PIC'; a.history.push({ step: `Rejected by ${label}`, by: name, comment, at: now });
   } else if (role === 'PIC') {
+    if (a.rev === 'V03') {
+      const c5 = readTable('c5'), c7 = readTable('c7'), c8 = readTable('c8');
+      const why = { what: $('whyWhat').value.trim(), w: [0, 1, 2, 3, 4].map(i => ({ q: $('whyQ' + i).value.trim(), a: $('whyA' + i).value.trim() })) };
+      if (!c5.length) return showMsg('Enter at least one containment / correction (5).', false);
+      if (!why.what || !why.w[0].a) return showMsg('Fill the root cause analysis (6): WHAT and at least Why #1.', false);
+      if (!c7.length) return showMsg('Enter at least one corrective action (7).', false);
+      if ([...c5, ...c7, ...c8].some(r => !r.action || !r.who || !r.date)) return showMsg('Each action row (5, 7, 8) needs the action, PIC and date.', false);
+      a.containment = c5; a.why = why; a.actions = c7; a.preventive = c8; a.rootCauses = why.w.map(x => x.a).filter(Boolean); // rootCauses: dashboard reads it
+      a.status = NEXT.PIC; a.history.push({ step: 'Corrective action submitted (PIC)', by: name, at: now });
+    } else {
     const c1 = readTable('c1').map(r => r.cause), c2 = readTable('c2');
     if (!c1.length || !c2.length) return showMsg('Enter at least one root cause and one corrective action.', false);
     if (c2.some(r => !r.action || !r.date || !r.who)) return showMsg('Each corrective action needs date implement and who responsible.', false);
     a.rootCauses = c1; a.actions = c2; a.status = NEXT.PIC; a.history.push({ step: 'Corrective action submitted (PIC)', by: name, at: now });
+    }
   } else if (role === 'QA') {
     if (what === 'close' && a.sort?.status === 'OPEN') return showMsg('The Sorting & Rework Report (FM-010) is not submitted yet. Close after it is done.', false);
+    if (a.rev === 'V03') {
+      const eff = document.querySelector('input[name=eff]:checked')?.value, v = { eff, newPncr: $('effNew').value.trim(), evidence: $('effEvidence').value.trim(), date: $('effDate').value, by: name };
+      if (!eff || !v.date) return showMsg('Choose the effectiveness and the date (9).', false);
+      if (eff === 'No' && !v.newPncr) return showMsg('Effectiveness "No": enter the new PNCR number.', false);
+      a.verify = v; a.verification = [{ finding: v.evidence || (eff === 'Yes' ? 'Effective, closed' : 'Not effective – new PNCR ' + v.newPncr), date: v.date, auditee: name }];
+      a.closeDate = now.slice(0, 10); a.status = 'CLOSED'; a.history.push({ step: 'Accepted & closed (QA)', by: name, comment, at: now });
+    } else {
     const d = readTable('d');
     if (!d.length || d.some(r => !r.finding || !r.date || !r.auditee)) return showMsg('Fill findings, date verified and auditee name for each row.', false);
     a.verification = d; a.closeDate = now.slice(0, 10); a.status = 'CLOSED'; a.history.push({ step: 'Accepted & closed (QA)', by: name, comment, at: now });
+    }
   } else {
     a.status = NEXT[role]; a.history.push({ step: `Approved by ${label}`, by: name, comment, at: now });
   }
