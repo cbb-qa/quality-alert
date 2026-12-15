@@ -25,6 +25,7 @@
   section h2 { font-size:15px; margin:0 0 12px; color:var(--blue); }
   .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px 20px; }
   fieldset.v3 { border:1px solid rgba(127,127,127,.35); border-radius:10px; display:flex; flex-wrap:wrap; gap:6px 18px; padding:8px 12px; margin:0; } fieldset.v3 legend { font-size:12px; font-weight:700; } fieldset.v3 label { display:flex; flex-direction:row; align-items:center; gap:6px; font-weight:400; font-size:14px; text-transform:none; color:inherit; } fieldset.v3 input[type=text], fieldset.v3 input:not([type]) { width:140px; }
+  input.calc { opacity:.75; border-style:dashed !important; cursor:default; }
   /* Browser autofill paints filled boxes light blue; keep the app colours. */ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { transition: background-color 600000s 0s, color 600000s 0s; }
   fieldset.v3 input[type=radio], fieldset.v3 input[type=checkbox] { width:18px !important; min-width:18px; height:18px; flex:none; margin:0; padding:0 !important; } fieldset.v3 label { white-space:nowrap; flex:0 0 auto; min-width:0 !important; width:auto !important; } fieldset.v3 label input:not([type]) { width:120px !important; flex:none; }
   label { display:flex; flex-direction:column; gap:4px; font-weight:600; font-size:12px; text-transform:uppercase; color:#445; }
@@ -765,7 +766,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 w · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 x · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -1841,14 +1842,16 @@ function detailHtml(a) {
 }
 
 // Editable rows for C1 / C2 / D. cols: [{k, type, label}]
-function editTable(id, cols, rows) {
+function editTable(id, cols, rows, blank = true) {
   return `<table><thead><tr><th style="width:50px">No.</th>${cols.map(c => `<th>${c.label}</th>`).join('')}<th style="width:50px"></th></tr></thead>
-    <tbody id="${id}" data-cols='${JSON.stringify(cols)}'>${(rows.length ? rows : [{}]).map(r => editRow(cols, r)).join('')}</tbody></table>
+    <tbody id="${id}" data-cols='${JSON.stringify(cols)}'>${(rows.length || !blank ? rows : [{}]).map(r => editRow(cols, r)).join('')}</tbody></table>
     <p><button type="button" data-add="${id}">+ Add row</button></p>`;
 }
 function editRow(cols, r) {
   return `<tr><td class="n"></td>${cols.map(c => `<td>${c.type === 'photo' ? `<input type="file" accept="image/*" multiple data-photo><div class="thumbs" data-k="${c.k}" data-v="${esc(JSON.stringify(r[c.k] || []))}">${thumbs(r[c.k] || [])}</div>`
     : c.type === 'date' ? `<input type="date" data-k="${c.k}" value="${esc(r[c.k])}">`
+    : c.type === 'dt' ? `<input type="datetime-local" data-k="${c.k}" value="${esc(r[c.k])}">`
+    : c.type === 'calc' ? `<input readonly tabindex="-1" class="calc" data-k="${c.k}" value="${esc(r[c.k])}" title="Worked out by the app">`
     : c.type === 'num' ? `<input type="number" min="0" inputmode="numeric" data-k="${c.k}" value="${esc(r[c.k])}">`
     : c.type === 'sel' ? `<select data-k="${c.k}">${['', ...c.opts].map(o => `<option${o === r[c.k] ? ' selected' : ''}>${o}</option>`).join('')}</select>`
     : `<textarea data-k="${c.k}">${esc(r[c.k])}</textarea>`}</td>`).join('')}<td><button type="button" class="del" aria-label="Remove row">✕</button></td></tr>`;
@@ -1861,11 +1864,21 @@ const thumbs = list => list.map((p, i) => `<figure><img src="${p}" alt="Action p
 function setThumbs(box, list) { box.dataset.v = JSON.stringify(list); box.innerHTML = thumbs(list); }
 function numberRows() { document.querySelectorAll('#action tbody').forEach(tb => [...tb.rows].forEach((r, i) => r.querySelector('.n').textContent = i + 1)); }
 
-const QC = [{ k: 'qc', type: 'num', label: 'QC Qty Check' }, { k: 'ok', type: 'num', label: 'QC OK' }, { k: 'ng', type: 'num', label: 'QC NOT OK' }, { k: 'dec', type: 'sel', opts: ['ACC', 'NOT ACC'], label: 'Decision' }];
-const SA = [{ k: 'when', label: 'Sorting Date, Time & Manpower' }, { k: 'qty', type: 'num', label: 'Sorting Qty (pcs)' }, { k: 'defect', label: 'Defect' },
-  { k: 'reject', type: 'num', label: 'Reject Qty (pcs)' }, { k: 'rework', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'accept', type: 'num', label: 'Accept Qty (pcs)' }, ...QC];
-const SB = [{ k: 'when', label: 'Rework Date, Time & Manpower' }, { k: 'qty', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'action', label: 'Actions' },
-  { k: 'reject', type: 'num', label: 'Reject Qty (pcs)' }, { k: 'accept', type: 'num', label: 'Accept Qty (pcs)' }, ...QC];
+const QC = [{ k: 'qc', type: 'num', label: 'QC Qty Check' }, { k: 'ng', type: 'num', label: 'QC NOT OK' }, { k: 'ok', type: 'calc', label: 'QC OK (auto)' }, { k: 'dec', type: 'calc', label: 'Decision (auto)' }];
+const SA = [{ k: 'dt', type: 'dt', label: 'Sorting Date & Time' }, { k: 'pax', type: 'num', label: 'Manpower' }, { k: 'qty', type: 'num', label: 'Sorting Qty (pcs)' }, { k: 'defect', label: 'Defect' },
+  { k: 'reject', type: 'num', label: 'Reject Qty (pcs)' }, { k: 'rework', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'accept', type: 'calc', label: 'Accept Qty (auto)' }, ...QC];
+const SB = [{ k: 'dt', type: 'dt', label: 'Rework Date & Time' }, { k: 'pax', type: 'num', label: 'Manpower' }, { k: 'qty', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'action', label: 'Actions' },
+  { k: 'reject', type: 'num', label: 'Reject Qty (pcs)' }, { k: 'accept', type: 'calc', label: 'Accept Qty (auto)' }, ...QC];
+// Report view and PDF keep one "Date, Time & Manpower" text (old records have only that).
+const whenCols = (cols, l) => [{ k: 'when', label: l }, ...cols.filter(c => c.k !== 'dt' && c.k !== 'pax')];
+const whenText = r => (r.dt ? new Date(r.dt).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '') + (r.pax ? `, ${r.pax} pax` : '');
+// Accept = qty - reject (- rework); QC OK = check - NOT OK; Decision ACC only with no NOT OK (Ac 0 at AQL 0.25).
+function sortCalc(tr) {
+  const g = k => tr.querySelector(`[data-k="${k}"]`), n = k => +(g(k)?.value) || 0, has = (...k) => k.some(x => g(x) && g(x).value !== '');
+  g('accept').value = has('qty', 'reject', 'rework') ? n('qty') - n('reject') - n('rework') : '';
+  g('ok').value = has('qc', 'ng') ? n('qc') - n('ng') : '';
+  g('dec').value = has('qc') ? (n('ng') ? 'NOT ACC' : 'ACC') : '';
+}
 const SORT_SIGN = [['soPrep', 'prepared', 'Prepared by (Leader/Supervisor)'], ['soVer', 'verified', 'Verified by (QC Inspector)'], ['soAppP', 'apprProd', 'Approved by (Prod. Exec./Manager)'], ['soAppQ', 'apprQA', 'Approved by (QA Eng./Manager)']];
 // Box B of the Quality Alert form, from the sorting report totals.
 function sortTotals(so) {
@@ -1880,7 +1893,8 @@ function sortForm(a) {
     ${inp('soReason', 'Reason', so.reason ?? a.defects.map(d => d.defect).join(', '))}${inp('soPart', 'Part Name / Part No.', so.part ?? a.model)}
     ${inp('soRef', 'Others Doc. Ref.', so.docRef)}${inp('soLot', 'Lot Qty', so.lotQty ?? (lot || ''))}</div>
     <h3>A. Sorting Details</h3>${editTable('sa', SA, so.rows || [])}
-    <h3>B. Rework Details <small>(if any)</small></h3>${editTable('sb', SB, so.rework || [])}
+    <h3>B. Rework Details <small>(if any – leave empty when no rework)</small></h3>${editTable('sb', SB, so.rework || [], false)}
+    <p style="font-size:12px;opacity:.75">Accept qty, QC OK and Decision are worked out by the app. Decision is ACC only when QC NOT OK is 0.</p>
     <div class="grid">${SORT_SIGN.map(([id, k, l]) => inp(id, l, so[k])).join('')}${inp('soRem', 'Remarks (if any)', so.remarks)}</div>
     <p style="font-size:12px;opacity:.75">*Reject qty decided to scrap: issue the In-House Disposition. **Rework qty: continue in B.</p>
     <div class="actions"><button type="button" class="primary" data-do="sort">Submit Sorting Report</button></div></section>`;
@@ -1888,7 +1902,7 @@ function sortForm(a) {
 function sortView(so) {
   const t = sortTotals(so), cells = (cols, list) => table(['No.', ...cols.map(c => c.label)], (list || []).map(r => cols.map(c => r[c.k])));
   return `<section><h2>Sorting &amp; Rework Report (FM-010)</h2><p>Reason: ${esc(so.reason)} · Part: ${esc(so.part)} · Lot Qty: ${esc(so.lotQty)}${so.docRef ? ' · Ref: ' + esc(so.docRef) : ''}</p>
-    <h3>A. Sorting Details</h3>${cells(SA, so.rows)}${(so.rework || []).length ? '<h3>B. Rework Details</h3>' + cells(SB, so.rework) : ''}
+    <h3>A. Sorting Details</h3>${cells(whenCols(SA, 'Sorting Date, Time & Manpower'), so.rows)}${(so.rework || []).length ? '<h3>B. Rework Details</h3>' + cells(whenCols(SB, 'Rework Date, Time & Manpower'), so.rework) : ''}
     <p>Total sorted ${t.sorted} · defect ${t.defect} · scrap/replace ${t.replace} · QC check ${t.qc} (OK ${t.ok}, NOT OK ${t.ng})</p>
     <p>${SORT_SIGN.map(([, k, l]) => `${l}: <b>${esc(so[k] || '–')}</b>`).join(' · ')}${so.remarks ? '<br>Remarks: ' + esc(so.remarks) : ''}</p></section>`;
 }
@@ -1897,11 +1911,13 @@ async function saveSort() {
   const a = load().find(x => x.pncr === openPncr);
   if (!a || a.sort?.status !== 'OPEN') return showMsg('This sorting report was already submitted. Refresh the list.', false);
   const name = userName(); if (!name) return showMsg('Enter your name in the Name box at the top to sign.', false);
-  const n = v => +v || 0, rows = readTable('sa'), rework = readTable('sb'), v = id => $(id).value.trim();
+  const n = v => +v || 0, v = id => $(id).value.trim();
+  document.querySelectorAll('#sa tr, #sb tr').forEach(sortCalc);
+  const [rows, rework] = ['sa', 'sb'].map(id => readTable(id).map(r => ({ ...r, when: whenText(r) })));
   if (!rows.length) return showMsg('Enter at least one sorting row (A. Sorting Details).', false);
-  if (rows.some(r => !r.when || !r.dec || n(r.reject) + n(r.rework) + n(r.accept) > n(r.qty))) return showMsg('Each sorting row needs date/time and a decision, and reject + rework + accept cannot be more than the sorting qty.', false);
-  if (rework.some(r => !r.when || !r.dec || n(r.reject) + n(r.accept) > n(r.qty))) return showMsg('Each rework row needs date/time and a decision, and reject + accept cannot be more than the rework qty.', false);
-  if ([...rows, ...rework].some(r => n(r.ok) + n(r.ng) > n(r.qc))) return showMsg('QC OK + NOT OK cannot be more than the QC qty check.', false);
+  if ([...rows, ...rework].some(r => !r.dt || !n(r.qty) || !r.dec)) return showMsg('Each sorting / rework row needs the date & time, the qty and the QC qty check.', false);
+  if ([...rows, ...rework].some(r => n(r.accept) < 0)) return showMsg('Reject + rework cannot be more than the sorting / rework qty.', false);
+  if ([...rows, ...rework].some(r => n(r.ok) < 0)) return showMsg('QC NOT OK cannot be more than the QC qty check.', false);
   if (!v('soPrep') || !v('soVer')) return showMsg('Enter Prepared by (Leader/Supervisor) and Verified by (QC Inspector).', false);
   const at = new Date().toISOString();
   a.sort = { status: 'DONE', reason: v('soReason'), part: v('soPart'), docRef: v('soRef'), lotQty: v('soLot'), rows, rework, remarks: v('soRem'), by: name, at,
@@ -1997,11 +2013,12 @@ function openAlert(pncr) {
   $('histMoved')?.remove(); const hist = $('detail').querySelector('.hist')?.closest('section'); if (hist) { hist.id = 'histMoved'; $('action').after(hist); } // E.) History always last, after the step form (outside #action, which print hides)
 }
 
+$('action').addEventListener('input', e => { const tr = e.target.closest('#sa tr, #sb tr'); if (tr) sortCalc(tr); });
 $('action').addEventListener('click', e => {
   const t = e.target;
   if (t.dataset.add) { const tb = $(t.dataset.add); tb.insertAdjacentHTML('beforeend', editRow(JSON.parse(tb.dataset.cols), {})); return numberRows(); }
   if (t.classList.contains('pdel')) { const box = t.closest('.thumbs'), list = JSON.parse(box.dataset.v); list.splice(+t.dataset.i, 1); return setThumbs(box, list); }
-  if (t.classList.contains('del')) { const tb = t.closest('tbody'); if (tb.rows.length > 1) t.closest('tr').remove(); return numberRows(); }
+  if (t.classList.contains('del')) { const tb = t.closest('tbody'); if (tb.rows.length > 1 || tb.id === 'sb') t.closest('tr').remove(); return numberRows(); }
   if (t.dataset.do) t.dataset.do === 'sort' ? saveSort() : t.dataset.do === 'extClose' ? extClose() : act(t.dataset.do);
 });
 $('action').addEventListener('change', async e => {
