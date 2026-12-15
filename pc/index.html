@@ -25,7 +25,6 @@
   section h2 { font-size:15px; margin:0 0 12px; color:var(--blue); }
   .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px 20px; }
   fieldset.v3 { border:1px solid rgba(127,127,127,.35); border-radius:10px; display:flex; flex-wrap:wrap; gap:6px 18px; padding:8px 12px; margin:0; } fieldset.v3 legend { font-size:12px; font-weight:700; } fieldset.v3 label { display:flex; flex-direction:row; align-items:center; gap:6px; font-weight:400; font-size:14px; text-transform:none; color:inherit; } fieldset.v3 input[type=text], fieldset.v3 input:not([type]) { width:140px; }
-  /* Browser autofill paints filled boxes light blue; keep the app colours. */ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { transition: background-color 600000s 0s, color 600000s 0s; }
   fieldset.v3 input[type=radio], fieldset.v3 input[type=checkbox] { width:18px !important; min-width:18px; height:18px; flex:none; margin:0; padding:0 !important; } fieldset.v3 label { white-space:nowrap; flex:0 0 auto; min-width:0 !important; width:auto !important; } fieldset.v3 label input:not([type]) { width:120px !important; flex:none; }
   label { display:flex; flex-direction:column; gap:4px; font-weight:600; font-size:12px; text-transform:uppercase; color:#445; }
   input, select, textarea { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:4px; background:#fff; }
@@ -757,11 +756,10 @@
       <button type="button" id="resetBtn">Clear</button>
       <button type="submit" class="primary">Issue Quality Alert</button>
     </div>
-    <div class="msg" id="formMsg" role="alert"></div>
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 w · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 v · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -1007,7 +1005,7 @@ function openDraft(id) {
 const delDraft = id => sb(`?pncr=eq.${id}`, { method: 'DELETE' });
 
 $('form').onsubmit = async e => {
-  e.preventDefault(); $('formMsg').className = 'msg';
+  e.preventDefault();
   const ext = srcVal() === 'Supplier', missing = ['issueDate', 'to', 'issueBy', 'dept', 'customer', ...(ext ? ['supplierEmail'] : ['picEmail', 'supEmail'])].filter(id => !$(id).value.trim());
   const defects = [...$('defects').rows].map(r => ({
     defect: r.querySelector('.d').value.trim(), lotSize: +r.querySelector('.lot').value || 0, defectQty: +r.querySelector('.qty').value || 0,
@@ -1021,13 +1019,7 @@ $('form').onsubmit = async e => {
   if (srcVal() === 'Others' && !$('srcOther').value.trim()) errs.push('Type the source after "Others".');
   if (['picEmail', 'supEmail', 'supplierEmail'].some(id => $(id).value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($(id).value.trim()))) errs.push('Check the PIC / QA Supervisor email.');
   if (defects.some(d => d.defectQty > d.lotSize)) errs.push('Defect qty cannot exceed lot size.');
-  if (errs.length) {
-    // Also show the error beside the button and jump to the first empty field: the top message alone was missed.
-    showMsg(errs.join(' '), false); $('formMsg').textContent = errs.join(' '); $('formMsg').className = 'msg err';
-    const first = missing.length ? $(missing[0]) : !subs.length ? $('sub') : null;
-    (first || $('formMsg')).scrollIntoView({ block: 'center' }); first?.focus({ preventScroll: true });
-    return;
-  }
+  if (errs.length) return showMsg(errs.join(' '), false);
 
   const rec = {
     ...readForm(), pncr: '',
