@@ -701,6 +701,8 @@
         <label>S.O. No<input id="soNo"></label>
         <label class="req">Customer<input id="customer" required></label>
         <label>Model<input id="model"></label>
+        <label class="req">PIC email <small>corrective action</small><input id="picEmail" type="email" list="mailList" required></label>
+        <label class="req">QA Supervisor email <small>sorting report</small><input id="supEmail" type="email" list="mailList" required></label>
         <label class="req">Defect Group<select id="defectGroup" required><option value="">– Select –</option></select></label>
         <label class="req">Internal / External<select id="extInt" required><option value="">– Select –</option><option>INTERNAL</option><option>EXTERNAL</option></select></label>
         <label>Cost (RM) <small>internal, not printed</small><input id="cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
@@ -709,6 +711,7 @@
         <label>Stop Shipment (Y/N)<select id="stopShip"><option value="">–</option><option>Y</option><option>N</option></select></label>
         <label>Release for Shipment (Y/N)<select id="release"><option value="">–</option><option>Y</option><option>N</option></select></label>
       </div>
+      <datalist id="mailList"></datalist>
       <datalist id="deptList">
         <option>Production (Corrugator)</option><option>Production (Converting)</option><option>Printing</option>
         <option>Warehouse</option><option>Logistics</option><option>QA</option><option>Marketing/Sales</option>
@@ -741,7 +744,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 s · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 t · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -803,10 +806,10 @@ async function refresh() {
   alerts = rows.filter(r => r.status !== 'DRAFT' && r.status !== 'VOID').map(r => r.data); voids = rows.filter(r => r.status === 'VOID').map(r => r.data); drafts = rows.filter(r => r.status === 'DRAFT').map(r => r.data);
 }
 // Asks Supabase function pncr-notify to email this step (test stage: always to the tester's inbox).
-async function notify(pncr) {
+async function notify(pncr, kind) {
   try {
     const r = await fetch('https://bznlbjirgltcozoltwbd.supabase.co/functions/v1/pncr-notify',
-      { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pncr }) });
+      { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pncr, kind }) });
     const j = await r.json();
     return j.sent ? ` Email sent to ${j.to}.` : ` (Email not sent: ${j.error || j.reason})`;
   } catch (err) { return ` (Email not sent: ${err.message})`; }
@@ -932,6 +935,7 @@ function fillTest() {
   const t = TESTS[testNo++ % TESTS.length];
   $('sub').selectedIndex = t.sub + 1;
   ['to', 'dept', 'soNo', 'customer', 'model'].forEach(k => $(k).value = t[k]);
+  $('picEmail').value = 'pic@example.com'; $('supEmail').value = 'qa.supervisor@example.com'; // test only
   ['stopProd', 'stopShip', 'release'].forEach((k, i) => $(k).value = t.stop[i]);
   $('defectGroup').value = DEFECT_GROUPS[testNo % DEFECT_GROUPS.length]; $('extInt').value = testNo % 3 ? 'INTERNAL' : 'EXTERNAL'; $('cost').value = (testNo * 37.5).toFixed(2);
   $('defects').innerHTML = '';
@@ -949,6 +953,7 @@ const readForm = () => ({
   issueDate: $('issueDate').value, to: $('to').value.trim(), issueBy: $('issueBy').value.trim(),
   dept: $('dept').value.trim(), shift: $('shift').value, soNo: $('soNo').value.trim(), customer: $('customer').value.trim(),
   model: $('model').value.trim(), stopProduction: $('stopProd').value, stopShipment: $('stopShip').value, releaseForShipment: $('release').value,
+  picEmail: $('picEmail').value.trim(), supEmail: $('supEmail').value.trim(),
   defectGroup: $('defectGroup').value, extInt: $('extInt').value, cost: $('cost').value, weight: $('weight').value,
   defects: [...$('defects').rows].map(r => ({
     defect: r.querySelector('.d').value.trim(), lotSize: +r.querySelector('.lot').value || 0, defectQty: +r.querySelector('.qty').value || 0,
@@ -973,7 +978,7 @@ function openDraft(id) {
   $('sub').value = sub.startsWith('Others') ? 'Others' : companyOf(sub)?.name || ''; $('othersTxt').value = sub.replace(/^Others:\s*/, '');
   $('othersBox').classList.toggle('hidden', !sub.startsWith('Others'));
   [['issueDate', 'issueDate'], ['to', 'to'], ['dept', 'dept'], ['shift', 'shift'], ['soNo', 'soNo'], ['customer', 'customer'], ['model', 'model'],
-   ['stopProd', 'stopProduction'], ['stopShip', 'stopShipment'], ['release', 'releaseForShipment'], ['defectGroup', 'defectGroup'], ['extInt', 'extInt'], ['cost', 'cost'], ['weight', 'weight']].forEach(([id, k]) => { if (d[k]) $(id).value = d[k]; });
+   ['stopProd', 'stopProduction'], ['stopShip', 'stopShipment'], ['release', 'releaseForShipment'], ['defectGroup', 'defectGroup'], ['extInt', 'extInt'], ['cost', 'cost'], ['weight', 'weight'], ['picEmail', 'picEmail'], ['supEmail', 'supEmail']].forEach(([id, k]) => { if (d[k]) $(id).value = d[k]; });
   if (d.defects.length) $('defects').innerHTML = '';
   d.defects.forEach(x => { addRow(); const r = $('defects').lastElementChild;
     r.querySelector('.d').value = x.defect; r.querySelector('.lot').value = x.lotSize || ''; r.querySelector('.qty').value = x.defectQty || ''; });
@@ -983,7 +988,7 @@ const delDraft = id => sb(`?pncr=eq.${id}`, { method: 'DELETE' });
 
 $('form').onsubmit = async e => {
   e.preventDefault();
-  const missing = ['issueDate', 'to', 'issueBy', 'dept', 'customer'].filter(id => !$(id).value.trim());
+  const missing = ['issueDate', 'to', 'issueBy', 'dept', 'customer', 'picEmail', 'supEmail'].filter(id => !$(id).value.trim());
   const defects = [...$('defects').rows].map(r => ({
     defect: r.querySelector('.d').value.trim(), lotSize: +r.querySelector('.lot').value || 0, defectQty: +r.querySelector('.qty').value || 0,
   })).filter(d => d.defect);
@@ -993,6 +998,7 @@ $('form').onsubmit = async e => {
   else if (missing.length) errs.push('Fill in all required (*) fields.');
   if (!subs.length) errs.push('Choose the subsidiary.');
   if (!defects.length) errs.push('Enter at least one defect.');
+  if (['picEmail', 'supEmail'].some(id => $(id).value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($(id).value.trim()))) errs.push('Check the PIC / QA Supervisor email.');
   if (defects.some(d => d.defectQty > d.lotSize)) errs.push('Defect qty cannot exceed lot size.');
   if (errs.length) return showMsg(errs.join(' '), false);
 
@@ -1002,6 +1008,7 @@ $('form').onsubmit = async e => {
     dept: $('dept').value.trim(), shift: $('shift').value, soNo: $('soNo').value.trim(), customer: $('customer').value.trim(),
     model: $('model').value.trim(), stopProduction: $('stopProd').value, stopShipment: $('stopShip').value,
     releaseForShipment: $('release').value, defects, photos, status: 'PIC', createdAt: new Date().toISOString(),
+    sort: { status: 'OPEN' }, // FM-010 sorting report runs in parallel with the corrective action (QA Supervisor)
     history: [{ step: 'Issued', by: $('issueBy').value.trim(), at: new Date().toISOString() }],
   };
   const btn = e.submitter; if (btn) btn.disabled = true;
@@ -1013,10 +1020,19 @@ $('form').onsubmit = async e => {
   finally { if (btn) btn.disabled = false; }
   if (draftId) await delDraft(draftId).catch(() => {}); // sent, so the draft is no longer needed
   await refresh(); resetForm(); show('sentView');
-  $('sentNo').textContent = rec.pncr; $('sentTo').textContent = `Sent to ${rec.to} (PIC) · ${rec.customer}`;
-  showMsg(`Quality Alert ${rec.pncr} issued and sent to ${rec.to} (PIC) for corrective action.` + await notify(rec.pncr), true);
+  rememberMails(rec.picEmail, rec.supEmail);
+  $('sentNo').textContent = rec.pncr; $('sentTo').textContent = `Sent to ${rec.to} (PIC) and the QA Supervisor (sorting) · ${rec.customer}`;
+  showMsg(`Quality Alert ${rec.pncr} issued: corrective action to ${rec.to} (PIC), sorting report to the QA Supervisor.` + await notify(rec.pncr) + await notify(rec.pncr, 'sort'), true);
 };
 
+// Emails typed before are offered again (this device only).
+function rememberMails(...list) {
+  const old = JSON.parse(localStorage.getItem('qa-mails') || '[]');
+  localStorage.setItem('qa-mails', JSON.stringify([...new Set([...list.filter(Boolean), ...old])].slice(0, 30))); fillMails();
+}
+// Runs at load before esc() exists, so build the options without it.
+function fillMails() { $('mailList').replaceChildren(...JSON.parse(localStorage.getItem('qa-mails') || '[]').map(m => Object.assign(document.createElement('option'), { value: m }))); }
+fillMails();
 $('newBtn').onclick = () => { $('msg').className = 'msg'; issueForm(); };
 
 // ---------- Workflow: PIC -> Production Manager -> Sales Manager -> QA -> Closed ----------
@@ -1051,9 +1067,10 @@ const fmt = iso => iso ? new Date(iso).toLocaleString('en-GB') : '';
 let openPncr = null;
 
 // Update only if the alert is still at the step this user saw, so two people cannot both move it.
-async function save(rec, fromStatus) {
+async function save(rec, fromStatus, fromSort) {
   await withLinks(rec);
-  const rows = await sb(`?pncr=eq.${encodeURIComponent(rec.pncr)}&status=eq.${fromStatus}`,
+  const sortGuard = fromSort === undefined ? '' : `&data->sort->>status=${fromSort ? 'eq.' + fromSort : 'is.null'}`;
+  const rows = await sb(`?pncr=eq.${encodeURIComponent(rec.pncr)}&status=eq.${fromStatus}${sortGuard}`,
     { method: 'PATCH', body: JSON.stringify({ status: rec.status, data: rec, updated_at: new Date().toISOString() }) });
   return rows.length === 1;
 }
@@ -1586,7 +1603,8 @@ function isoHtml(a) {
     <tr><td colspan="3" style="text-align:right"><b>TOTAL QUANTITY REJECTED &amp; DEFECT %</b></td><td class="c"><b>${num(rej)}</b></td><td class="c"><b>${pct(rej, lot)}</b></td></tr></table>
   <div style="text-align:right;font-style:italic;margin:-14px 30px 2px 0">(after production sorting)</div>
   <table><tr><th style="width:60px">NO.</th><th colspan="2">B.) SORTING DETAILS</th><th colspan="2"><b>QA SAMPLING <i>(AQL 0.25)</i></b></th></tr>
-    ${['Date of sorting', 'Total Lot Size', 'Defect Quantity and Defect %', 'Replacement Quantity'].map((s, i) => `<tr><td class="c">${i + 1}</td><td style="width:170px">${s}</td><td></td><td style="width:90px">${['Lot Size', 'OK Qty', 'NG Qty', 'Inspector'][i]}</td><td style="width:170px">:</td></tr>`).join('')}</table>
+    ${(() => { const t = a.sort?.status === 'DONE' ? sortTotals(a.sort) : null, sv = t ? [t.date, num(t.sorted), `${num(t.defect)} (${pct(t.defect, t.sorted)})`, num(t.replace)] : [], qv = t ? [num(t.qc), num(t.ok), num(t.ng), t.inspector] : [];
+      return ['Date of sorting', 'Total Lot Size', 'Defect Quantity and Defect %', 'Replacement Quantity'].map((s, i) => `<tr><td class="c">${i + 1}</td><td style="width:170px">${s}</td><td>${esc(sv[i] ?? '')}</td><td style="width:90px">${['Lot Size', 'OK Qty', 'NG Qty', 'Inspector'][i]}</td><td style="width:170px">: ${esc(qv[i] ?? '')}</td></tr>`).join(''); })()}</table>
   <h4 style="margin-bottom:0">C.) CORRECTIVE ACTION</h4><h4 style="text-decoration:none;margin-top:0">C1. ROOT CAUSE</h4>
   <table><tr><th style="width:60px">NO.</th><th>ROOT CAUSE</th></tr>${rows(a.rootCauses || [], 7, r => `<td>${esc(typeof r === 'string' ? r : '')}</td>`)}</table>
   <h4 style="text-decoration:none">C2. ACTION TAKEN</h4>
@@ -1599,7 +1617,26 @@ function isoHtml(a) {
     <div style="border:1px solid #7da7d9;width:125px;text-align:center;padding:4px;color:#1f6fc5;font-weight:bold">CLOSE DATE<div style="color:#000;font-weight:normal;margin:8px 10px 2px;border-bottom:1px solid #999;min-height:14px">${esc(isoDate(a.closeDate))}</div></div></div>
   <div class="sig" style="margin-top:6px">${[[a.issueBy, a.history[0]?.at, 'QA DEPARTMENT', 'ORGINATOR'], [pm.by, pm.at, 'PRODUCTION', ''], [sm.by, sm.at, 'MARKETING/SALES', '']].map(([n, t, k, s]) =>
     `<p style="width:180px;margin:0"><span style="display:block;min-height:28px">${esc(n || '')}<br><small>${esc(isoDate(t))}</small></span><span style="display:block;border-top:1px solid #000;font-weight:bold">${k}</span>${s}</p>`).join('')}</div>
-  ${isoPhotos(a)}</div>`;
+  ${isoPhotos(a)}${a.sort?.status === 'DONE' ? isoSort(a) : ''}</div>`;
+}
+// Extra page: CBB-QAC-FM-010 Sorting & Rework Report (same boxes as the Excel form).
+function isoSort(a) {
+  const so = a.sort, logo = document.querySelector('header img').src, sel = companyOf(a.subsidiaries[0]);
+  const qc = r => `<td class="c">${esc(r.qc)}</td><td class="c">${esc(r.ok)}</td><td class="c">${esc(r.ng)}</td><td class="c">${esc(r.dec)}</td>`;
+  const qch = '<th>QC Qty Check</th><th>OK</th><th>NOT OK</th><th>Decision</th>';
+  const sig = (k, role) => `<td style="width:25%;vertical-align:bottom;height:34px">${esc(so[k] || '')}<div style="border-top:1px solid #000;font-size:9px">${role}</div></td>`;
+  return `<div class="html2pdf__page-break"></div><div style="padding-top:6px">
+  <table class="top"><tr><td rowspan="3" style="width:70px;text-align:center;border-right:none;padding:5px 4px"><img src="${logo}" style="height:40px;display:block;margin:0 auto"></td>
+    <td rowspan="3" class="c" style="border-left:none"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:17px">SORTING &amp; REWORK REPORT</b></td>
+    <td style="width:75px">Doc. No.</td><td style="width:110px">CBB-QAC-FM-010</td></tr><tr><td>Rev.</td><td>V01</td></tr><tr><td>Eff. Date</td><td>01-Aug-25</td></tr></table>
+  <table style="margin-top:6px">${[['Subsidiaries', sel ? sel.name.toUpperCase() : (a.subsidiaries[0] || '')], ['Quality Alert (PNCR) No.', a.pncr], ['Reason', so.reason], ['Customer/Supplier', a.customer],
+    ['Part Name/Part No.', so.part], ['SO / DO / Job No.', a.soNo], ['Others Doc. Ref.', so.docRef], ['Lot Qty', so.lotQty]].map(([k, v]) => `<tr><td style="width:150px"><b>${k}</b></td><td>${esc(v || '')}</td></tr>`).join('')}</table>
+  <h4>A. SORTING DETAILS</h4><table><tr><th>Sorting Date, Time &amp; Manpower</th><th>Sorting Qty (pcs)</th><th>Defect</th><th>*Reject Qty (pcs)</th><th>**Rework Qty (pcs)</th><th>Accept Qty (pcs)</th>${qch}</tr>
+    ${so.rows.map(r => `<tr><td>${esc(r.when)}</td><td class="c">${esc(r.qty)}</td><td>${esc(r.defect)}</td><td class="c">${esc(r.reject)}</td><td class="c">${esc(r.rework)}</td><td class="c">${esc(r.accept)}</td>${qc(r)}</tr>`).join('')}</table>
+  <h4>B. REWORK DETAILS</h4><table><tr><th>Rework Date, Time &amp; Manpower</th><th>Rework Qty (pcs)</th><th>Actions</th><th>*Reject Qty (pcs)</th><th>Accept Qty (pcs)</th>${qch}</tr>
+    ${(so.rework.length ? so.rework : [{}]).map(r => `<tr><td>${esc(r.when)}</td><td class="c">${esc(r.qty)}</td><td>${esc(r.action)}</td><td class="c">${esc(r.reject)}</td><td class="c">${esc(r.accept)}</td>${qc(r)}</tr>`).join('')}</table>
+  <p style="font-size:9px">Accepted lot QC verification: Gen. Insp. Lvl. II, AQL 0.25. *Reject Qty that decided to scrap, please issue In-House Disposition. **Rework Qty, please continue B.${so.remarks ? '<br><b>Remarks:</b> ' + esc(so.remarks) : ''}</p>
+  <table class="nb" style="margin-top:10px"><tr>${sig('prepared', 'Prepared By (Leader/Supervisor)')}${sig('verified', 'Verified By (QC Inspector)')}${sig('apprProd', 'Approved By (Prod. Exec./Manager)')}${sig('apprQA', 'Approved By (QA Eng./Manager)')}</tr></table></div>`;
 }
 // Page 2+: defect photos, then C2 action photos labelled by row (ISO form page 1 unchanged).
 function isoPhotos(a) {
@@ -1676,6 +1713,8 @@ function detailHtml(a) {
     <section><h2>A.) Quality Finding</h2>${table(['No.', 'Defects', 'Lot Size', 'Defect Qty', 'Defect %'],
       a.defects.map(d => [d.defect, d.lotSize, d.defectQty, d.lotSize ? (d.defectQty / d.lotSize * 100).toFixed(2) + '%' : '0.00%']))}
     ${a.photos.length ? `<div class="photos">${a.photos.map((p, i) => `<figure><a href="${p}" target="_blank"><img src="${p}" alt="Defect photo ${i + 1}"></a></figure>`).join('')}</div>` : ''}</section>`;
+  if (a.sort?.status === 'DONE') h += sortView(a.sort);
+  else if (a.sort?.status === 'OPEN' && NEXT[a.status]) h += `<section><h2>Sorting &amp; Rework Report (FM-010)</h2><p>⏳ Waiting for the QA Supervisor (form below).</p></section>`;
   if (a.rootCauses) h += `<section><h2>C.) Corrective Action</h2><h3>C1. Root Cause</h3>${table(['No.', 'Root Cause'], a.rootCauses.map(r => [r]))}
     <h3>C2. Action Taken</h3>${table(['No.', 'Corrective Action', 'Date Implement', 'Who Responsible', 'Photo'], a.actions.map(r => [r.action, r.date, r.who,
       { html: `<div class="thumbs">${(r.photos || []).map((p, i) => `<a href="${p}" target="_blank"><img src="${p}" alt="Action photo ${i + 1}"></a>`).join('')}</div>` }]))}</section>`;
@@ -1695,6 +1734,8 @@ function editTable(id, cols, rows) {
 function editRow(cols, r) {
   return `<tr><td class="n"></td>${cols.map(c => `<td>${c.type === 'photo' ? `<input type="file" accept="image/*" multiple data-photo><div class="thumbs" data-k="${c.k}" data-v="${esc(JSON.stringify(r[c.k] || []))}">${thumbs(r[c.k] || [])}</div>`
     : c.type === 'date' ? `<input type="date" data-k="${c.k}" value="${esc(r[c.k])}">`
+    : c.type === 'num' ? `<input type="number" min="0" inputmode="numeric" data-k="${c.k}" value="${esc(r[c.k])}">`
+    : c.type === 'sel' ? `<select data-k="${c.k}">${['', ...c.opts].map(o => `<option${o === r[c.k] ? ' selected' : ''}>${o}</option>`).join('')}</select>`
     : `<textarea data-k="${c.k}">${esc(r[c.k])}</textarea>`}</td>`).join('')}<td><button type="button" class="del" aria-label="Remove row">✕</button></td></tr>`;
 }
 function readTable(id) {
@@ -1705,6 +1746,56 @@ const thumbs = list => list.map((p, i) => `<figure><img src="${p}" alt="Action p
 function setThumbs(box, list) { box.dataset.v = JSON.stringify(list); box.innerHTML = thumbs(list); }
 function numberRows() { document.querySelectorAll('#action tbody').forEach(tb => [...tb.rows].forEach((r, i) => r.querySelector('.n').textContent = i + 1)); }
 
+const QC = [{ k: 'qc', type: 'num', label: 'QC Qty Check' }, { k: 'ok', type: 'num', label: 'QC OK' }, { k: 'ng', type: 'num', label: 'QC NOT OK' }, { k: 'dec', type: 'sel', opts: ['ACC', 'NOT ACC'], label: 'Decision' }];
+const SA = [{ k: 'when', label: 'Sorting Date, Time & Manpower' }, { k: 'qty', type: 'num', label: 'Sorting Qty (pcs)' }, { k: 'defect', label: 'Defect' },
+  { k: 'reject', type: 'num', label: 'Reject Qty (pcs)' }, { k: 'rework', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'accept', type: 'num', label: 'Accept Qty (pcs)' }, ...QC];
+const SB = [{ k: 'when', label: 'Rework Date, Time & Manpower' }, { k: 'qty', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'action', label: 'Actions' },
+  { k: 'reject', type: 'num', label: 'Reject Qty (pcs)' }, { k: 'accept', type: 'num', label: 'Accept Qty (pcs)' }, ...QC];
+const SORT_SIGN = [['soPrep', 'prepared', 'Prepared by (Leader/Supervisor)'], ['soVer', 'verified', 'Verified by (QC Inspector)'], ['soAppP', 'apprProd', 'Approved by (Prod. Exec./Manager)'], ['soAppQ', 'apprQA', 'Approved by (QA Eng./Manager)']];
+// Box B of the Quality Alert form, from the sorting report totals.
+function sortTotals(so) {
+  const sum = (list, k) => (list || []).reduce((t, r) => t + (+r[k] || 0), 0), all = [...(so.rows || []), ...(so.rework || [])];
+  return { date: (so.rows || [])[0]?.when || '', sorted: sum(so.rows, 'qty'), defect: sum(so.rows, 'reject') + sum(so.rows, 'rework'), replace: sum(all, 'reject'),
+    qc: sum(all, 'qc'), ok: sum(all, 'ok'), ng: sum(all, 'ng'), inspector: so.verified || '' };
+}
+function sortForm(a) {
+  const so = a.sort || {}, lot = Math.max(0, ...a.defects.map(d => +d.lotSize || 0));
+  const inp = (id, label, v) => `<label>${label}<input id="${id}" value="${esc(v ?? '')}"></label>`;
+  return `<section><h2>Sorting &amp; Rework Report <small>(CBB-QAC-FM-010 · QA Supervisor, in parallel with the corrective action)</small></h2><div class="grid">
+    ${inp('soReason', 'Reason', so.reason ?? a.defects.map(d => d.defect).join(', '))}${inp('soPart', 'Part Name / Part No.', so.part ?? a.model)}
+    ${inp('soRef', 'Others Doc. Ref.', so.docRef)}${inp('soLot', 'Lot Qty', so.lotQty ?? (lot || ''))}</div>
+    <h3>A. Sorting Details</h3>${editTable('sa', SA, so.rows || [])}
+    <h3>B. Rework Details <small>(if any)</small></h3>${editTable('sb', SB, so.rework || [])}
+    <div class="grid">${SORT_SIGN.map(([id, k, l]) => inp(id, l, so[k])).join('')}${inp('soRem', 'Remarks (if any)', so.remarks)}</div>
+    <p style="font-size:12px;opacity:.75">*Reject qty decided to scrap: issue the In-House Disposition. **Rework qty: continue in B.</p>
+    <div class="actions"><button type="button" class="primary" data-do="sort">Submit Sorting Report</button></div></section>`;
+}
+function sortView(so) {
+  const t = sortTotals(so), cells = (cols, list) => table(['No.', ...cols.map(c => c.label)], (list || []).map(r => cols.map(c => r[c.k])));
+  return `<section><h2>Sorting &amp; Rework Report (FM-010)</h2><p>Reason: ${esc(so.reason)} · Part: ${esc(so.part)} · Lot Qty: ${esc(so.lotQty)}${so.docRef ? ' · Ref: ' + esc(so.docRef) : ''}</p>
+    <h3>A. Sorting Details</h3>${cells(SA, so.rows)}${(so.rework || []).length ? '<h3>B. Rework Details</h3>' + cells(SB, so.rework) : ''}
+    <p>Total sorted ${t.sorted} · defect ${t.defect} · scrap/replace ${t.replace} · QC check ${t.qc} (OK ${t.ok}, NOT OK ${t.ng})</p>
+    <p>${SORT_SIGN.map(([, k, l]) => `${l}: <b>${esc(so[k] || '–')}</b>`).join(' · ')}${so.remarks ? '<br>Remarks: ' + esc(so.remarks) : ''}</p></section>`;
+}
+async function saveSort() {
+  try { await refresh(); } catch (err) { return showMsg(err.message, false); }
+  const a = load().find(x => x.pncr === openPncr);
+  if (!a || a.sort?.status !== 'OPEN') return showMsg('This sorting report was already submitted. Refresh the list.', false);
+  const name = userName(); if (!name) return showMsg('Enter your name in the Name box at the top to sign.', false);
+  const n = v => +v || 0, rows = readTable('sa'), rework = readTable('sb'), v = id => $(id).value.trim();
+  if (!rows.length) return showMsg('Enter at least one sorting row (A. Sorting Details).', false);
+  if (rows.some(r => !r.when || !r.dec || n(r.reject) + n(r.rework) + n(r.accept) > n(r.qty))) return showMsg('Each sorting row needs date/time and a decision, and reject + rework + accept cannot be more than the sorting qty.', false);
+  if (rework.some(r => !r.when || !r.dec || n(r.reject) + n(r.accept) > n(r.qty))) return showMsg('Each rework row needs date/time and a decision, and reject + accept cannot be more than the rework qty.', false);
+  if ([...rows, ...rework].some(r => n(r.ok) + n(r.ng) > n(r.qc))) return showMsg('QC OK + NOT OK cannot be more than the QC qty check.', false);
+  if (!v('soPrep') || !v('soVer')) return showMsg('Enter Prepared by (Leader/Supervisor) and Verified by (QC Inspector).', false);
+  const at = new Date().toISOString();
+  a.sort = { status: 'DONE', reason: v('soReason'), part: v('soPart'), docRef: v('soRef'), lotQty: v('soLot'), rows, rework, remarks: v('soRem'), by: name, at,
+    ...Object.fromEntries(SORT_SIGN.map(([id, k]) => [k, v(id)])) };
+  a.history.push({ step: 'Sorting & rework report submitted (QA Supervisor)', by: name, at });
+  try { if (!await save(a, a.status, 'OPEN')) return showMsg('Not saved: this alert changed meanwhile. Press Submit Sorting Report again.', false); }
+  catch (err) { return showMsg('Not saved: ' + err.message, false); }
+  await route(); showMsg(`${a.pncr}: sorting report submitted.`, true);
+}
 const C1 = [{ k: 'cause', label: 'Root Cause' }];
 const C2 = [{ k: 'action', label: 'Corrective Action' }, { k: 'date', type: 'date', label: 'Date Implement' }, { k: 'who', label: 'Who Responsible (Name/Dept)' }, { k: 'photos', type: 'photo', label: 'Photo' }];
 const D = [{ k: 'finding', label: 'Findings/Comments' }, { k: 'date', type: 'date', label: 'Date Verified' }, { k: 'auditee', label: 'Auditee Name' }];
@@ -1739,6 +1830,7 @@ function openAlert(pncr) {
       <div class="actions" style="margin-top:12px"><button type="button" data-do="reject">Reject back to PIC</button>
       <button type="button" class="primary" data-do="close">Accept &amp; Close</button></div></section>`;
   }
+  if (a.sort?.status === 'OPEN' && NEXT[a.status]) h += sortForm(a); // parallel: QA Supervisor fills FM-010 whatever step the alert is at
   $('action').innerHTML = h; numberRows(); applyUser();
   $('histMoved')?.remove(); const hist = $('detail').querySelector('.hist')?.closest('section'); if (hist) { hist.id = 'histMoved'; $('action').after(hist); } // E.) History always last, after the step form (outside #action, which print hides)
 }
@@ -1748,7 +1840,7 @@ $('action').addEventListener('click', e => {
   if (t.dataset.add) { const tb = $(t.dataset.add); tb.insertAdjacentHTML('beforeend', editRow(JSON.parse(tb.dataset.cols), {})); return numberRows(); }
   if (t.classList.contains('pdel')) { const box = t.closest('.thumbs'), list = JSON.parse(box.dataset.v); list.splice(+t.dataset.i, 1); return setThumbs(box, list); }
   if (t.classList.contains('del')) { const tb = t.closest('tbody'); if (tb.rows.length > 1) t.closest('tr').remove(); return numberRows(); }
-  if (t.dataset.do) act(t.dataset.do);
+  if (t.dataset.do) t.dataset.do === 'sort' ? saveSort() : act(t.dataset.do);
 });
 $('action').addEventListener('change', async e => {
   if (!('photo' in e.target.dataset)) return;
@@ -1762,7 +1854,7 @@ async function act(what) {
   try { await refresh(); } catch (err) { return showMsg(err.message, false); }
   const a = load().find(x => x.pncr === openPncr);
   if (!a || a.status !== role) return showMsg('This alert was already moved on. Refresh the list.', false);
-  const from = a.status;
+  const from = a.status, fromSort = a.sort?.status ?? null;
   const name = userName(), comment = $('comment')?.value.trim() || '';
   if (!name) return showMsg('Enter your name in the Name box at the top to sign.', false);
   const now = new Date().toISOString(), label = { PIC: 'PIC', PM: 'Production Manager', SM: 'Sales Manager', QA: 'QA' }[role];
@@ -1776,13 +1868,14 @@ async function act(what) {
     if (c2.some(r => !r.action || !r.date || !r.who)) return showMsg('Each corrective action needs date implement and who responsible.', false);
     a.rootCauses = c1; a.actions = c2; a.status = NEXT.PIC; a.history.push({ step: 'Corrective action submitted (PIC)', by: name, at: now });
   } else if (role === 'QA') {
+    if (what === 'close' && a.sort?.status === 'OPEN') return showMsg('The Sorting & Rework Report (FM-010) is not submitted yet. Close after it is done.', false);
     const d = readTable('d');
     if (!d.length || d.some(r => !r.finding || !r.date || !r.auditee)) return showMsg('Fill findings, date verified and auditee name for each row.', false);
     a.verification = d; a.closeDate = now.slice(0, 10); a.status = 'CLOSED'; a.history.push({ step: 'Accepted & closed (QA)', by: name, comment, at: now });
   } else {
     a.status = NEXT[role]; a.history.push({ step: `Approved by ${label}`, by: name, comment, at: now });
   }
-  try { if (!await save(a, from)) return showMsg('Not saved: someone else already moved this alert. Go back to the list.', false); }
+  try { if (!await save(a, from, fromSort)) return showMsg('Not saved: this alert changed meanwhile (step or sorting report). Press the button again.', false); }
   catch (err) { return showMsg('Not saved: ' + err.message, false); }
   const note = await notify(a.pncr);
   await route();
