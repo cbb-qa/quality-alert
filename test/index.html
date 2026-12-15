@@ -334,6 +334,7 @@
     .tabbar button:hover { background:rgba(255,255,255,.08) !important; color:#fff !important; }
     .tabbar button.on { background:rgba(255,255,255,.16) !important; color:#fff !important; }
     .tabbar .fab { order:-1; align-self:center; margin:0 0 14px !important; width:56px; height:56px; }
+    body .tabbar #manualTab { display:flex !important; }
     /* Logo sits at the top of the sidebar, above the + button. */
     header .hlogo { position:fixed; left:17px; top:22px; width:62px; height:51px; z-index:17; }
     .tabbar { padding-top:96px !important; }
@@ -469,6 +470,8 @@
 .td .card h2{font-size:13.5px!important}
 .td .bar{top:0}
 @media (max-width:700px){.td .bar{position:static}.td .bar select,.td .bar input{max-width:none;flex:1 1 45%}.td .seg{width:100%}.td .tabs{width:100%}}
+.tabbar #manualTab { display:none !important; } /* phone: bottom bar is full, the manual is on the Menu page */
+.pvpdf { display:block; margin:0 auto 14px; background:#fff; box-shadow:0 4px 18px rgba(0,0,0,.4); max-width:100%; }
 /* In-app PDF preview (master list): A4 landscape pages = 1123 x 794 px */
 .pvbox{position:fixed;inset:0;z-index:60;background:#3a3f4a;display:flex;flex-direction:column}
 .pvbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#041a4d;color:#fff}
@@ -535,6 +538,7 @@
       <button type="button" id="goAll"><i>📋</i>All alerts<b id="homeAll">0</b></button>
       <button type="button" id="goDash"><i>📊</i>Dashboard</button>
       <button type="button" id="goMaster"><i>🖨</i>Master List</button>
+      <button type="button" id="goManual"><i>📘</i>User Manual</button>
     </div>
     <section id="draftBox" class="hidden" style="margin-top:10px"><h2>📝 My drafts (not sent yet)</h2><div id="draftList"></div></section>
   </div>
@@ -629,8 +633,8 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 j · TEST</p>
-<nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 k · TEST</p>
+<nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
 // Shared data: Supabase table pncr_alerts (history since 2021 + new alerts).
@@ -1333,16 +1337,39 @@ async function masterPdf(pages, name, tick = () => {}) {
   } finally { box.remove(); }
 }
 let mlFile = null;
+const MANUAL = 'User-Manual.pdf';
+async function openManual() {
+  mlFile = null; $('pvBox').dataset.name = 'Quality Alert User Manual.pdf'; $('pvBox').dataset.url = MANUAL; $('pvBox').pages = null;
+  $('pvTitle').textContent = 'User Manual'; $('pvPages').style.zoom = 1; $('pvPages').innerHTML = '<p style="color:#fff;text-align:center">Opening the User Manual…</p>';
+  $('pvBox').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  try {
+    if (!window.pdfjsLib) await new Promise((ok, bad) => { const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'; sc.onload = ok; sc.onerror = () => bad(new Error('PDF viewer not loaded. Check internet.')); document.head.append(sc); });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const doc = await pdfjsLib.getDocument(MANUAL + '?v=' + encodeURIComponent(Date.now())).promise;
+    $('pvTitle').textContent = `User Manual · ${doc.numPages} pages`; $('pvPages').innerHTML = '';
+    const w = Math.min(innerWidth - 24, 900), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (let n = 1; n <= doc.numPages; n++) {
+      if ($('pvBox').classList.contains('hidden') || $('pvBox').dataset.url !== MANUAL) return; // closed while drawing
+      const pg = await doc.getPage(n), vp = pg.getViewport({ scale: w / pg.getViewport({ scale: 1 }).width * dpr });
+      const c = document.createElement('canvas'); c.className = 'pvpdf'; c.width = vp.width; c.height = vp.height; c.style.width = w + 'px';
+      $('pvPages').append(c); await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  } catch (err) { $('pvPages').innerHTML = `<p style="color:#fff;text-align:center">${esc(err.message)}</p>`; }
+}
+$('manualTab').onclick = $('goManual').onclick = openManual;
 $('mPrint').onclick = () => {
-  const { pages, name } = masterPages(); mlFile = null;
+  const { pages, name } = masterPages(); mlFile = null; $('pvBox').dataset.url = '';
   $('pvTitle').textContent = name.replace(/\.pdf$/, '') + ` · ${pages.length} page${pages.length > 1 ? 's' : ''}`;
   $('pvPages').innerHTML = pages.join('');
   $('pvPages').style.zoom = Math.min(1, (innerWidth - 24) / 1123);
   $('pvBox').classList.remove('hidden'); document.body.style.overflow = 'hidden';
   $('pvBox').dataset.name = name; $('pvBox').pages = pages;
 };
-$('pvClose').onclick = () => { $('pvBox').classList.add('hidden'); $('pvPages').innerHTML = ''; document.body.style.overflow = ''; };
-const pvFile = async () => mlFile || (mlFile = await masterPdf($('pvBox').pages, $('pvBox').dataset.name,
+$('pvClose').onclick = () => { $('pvBox').classList.add('hidden'); $('pvBox').dataset.url = ''; $('pvPages').innerHTML = ''; document.body.style.overflow = ''; };
+const pvFile = async () => mlFile || (mlFile = $('pvBox').dataset.url
+  ? new File([await (await fetch($('pvBox').dataset.url)).blob()], $('pvBox').dataset.name, { type: 'application/pdf' })
+  : await masterPdf($('pvBox').pages, $('pvBox').dataset.name,
   (n, of) => { for (const b of [$('pvDown'), $('pvShare')]) if (b.disabled) b.textContent = `Making PDF… page ${n} of ${of}`; }));
 $('pvDown').onclick = e => busy(e.target, async () => download(await pvFile()));
 $('pvShare').onclick = e => busy(e.target, async () => {
