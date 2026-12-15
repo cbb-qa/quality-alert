@@ -511,7 +511,8 @@
   .draft { border-top-color:var(--nedge) !important; }
   .cancelX { background:rgba(255,255,255,.08) !important; border-color:var(--nedge) !important; color:#fb7185 !important; }
   .toast { background:#0f1a46 !important; border:1px solid rgba(34,211,238,.4); box-shadow:0 0 18px rgba(34,211,238,.25) !important; }
-  body .bellpanel { background:#0b1438 !important; border:1px solid var(--nedge) !important; }
+  header { position:relative !important; z-index:30 !important; } /* bell panel must sit above the glass cards */
+  body .bellpanel { background:#0b1438 !important; border:1px solid var(--nedge) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; z-index:31 !important; }
   body .bellpanel, body .bellpanel a, body .bellpanel h3, body .bellpanel b { color:var(--ntxt) !important; }
   body .bellpanel small { color:var(--nmut) !important; } body .bellpanel a, body .bellpanel h3, body .bellsum { border-bottom-color:var(--nedge) !important; }
   body .bellpanel a.new { background:rgba(34,211,238,.1) !important; }
@@ -744,7 +745,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 n · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 o · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
