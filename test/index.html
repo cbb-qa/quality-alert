@@ -766,7 +766,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 x · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 y · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -1618,7 +1618,7 @@ $('printBtn').onclick = () => {
 };
 
 // ISO form CBB-QAC-FM-019 Rev V02 (same layout as the registered Excel sheet), used for PDF and Print.
-const ISO_CSS = `.iso{width:720px;background:#fff;color:#000;font:10px Calibri,Arial,sans-serif;padding:6px}
+const ISO_CSS = `.iso{width:700px;box-sizing:border-box;margin:0 auto;background:#fff;color:#000;font:10px Calibri,Arial,sans-serif;padding:6px}
 .iso table{border-collapse:collapse;width:100%;margin:0}.iso td,.iso th{border:1px solid #000;padding:0 4px;height:14px;line-height:13px;vertical-align:middle;font-size:10px;text-transform:none;background:none}
 .iso th{font-weight:bold;text-align:center;color:#000}.iso .c{text-align:center}.iso .nb td,.iso td.nb{border:none}.iso b{font-weight:bold}
 .iso h4{font-size:10px;font-weight:bold;text-decoration:underline;margin:7px 0 2px}.iso .top td{height:auto}
@@ -1676,32 +1676,50 @@ function isoHtml(a) {
     `<p style="width:180px;margin:0"><span style="display:block;min-height:28px">${esc(n || '')}<br><small>${esc(isoDate(t))}</small></span><span style="display:block;border-top:1px solid #000;font-weight:bold">${k}</span>${s}</p>`).join('')}</div>
   ${isoPhotos(a)}${a.sort?.status === 'DONE' ? isoSort(a) : ''}</div>`;
 }
-// Extra page: CBB-QAC-FM-010 Sorting & Rework Report (same boxes as the Excel form).
+// Extra page: CBB-QAC-FM-010 Rev V01 Sorting & Rework Report, laid out as the Excel form (5 sorting blocks, 3 rework blocks).
 function isoSort(a) {
-  const so = a.sort, logo = document.querySelector('header img').src, sel = companyOf(a.subsidiaries[0]);
-  const qc = r => `<td class="c">${esc(r.qc)}</td><td class="c">${esc(r.ok)}</td><td class="c">${esc(r.ng)}</td><td class="c">${esc(r.dec)}</td>`;
-  const qch = '<th>QC Qty Check</th><th>OK</th><th>NOT OK</th><th>Decision</th>';
-  const sig = (k, role) => `<td style="width:25%;vertical-align:bottom;height:34px">${esc(so[k] || '')}<div style="border-top:1px solid #000;font-size:9px">${role}</div></td>`;
+  const so = a.sort, sel = companyOf(a.subsidiaries[0]), tick = on => (on ? '☑' : '☐');
+  const four = [['PPJB', 'POLYPLUS PACKAGES (JB) SDN. BHD.'], ['PRB BIB', 'PRESTIGES PACKAGES SDN. BHD.'], ['PP', 'PROPULP PACKAGES SDN. BHD.'], ['MVP', 'MULTIVIEW PACKAGING SDN. BHD.']];
+  const inFour = sel && four.some(([c]) => c.split(' ').includes(sel.code));
+  const other = inFour ? '' : sel ? sel.name.toUpperCase() : (a.subsidiaries[0] || '').replace(/^Others:\s*/, '');
+  const ext = a.source ? ['Supplier', 'Customer'].includes(a.source) : a.extInt === 'EXTERNAL';
+  const line = v => `<span style="display:inline-block;width:250px;border-bottom:1px solid #000;min-height:12px">${esc(v || '')}</span>`;
+  const field = (k, v) => `<tr><td style="width:115px;height:24px;vertical-align:bottom"><b style="font-size:11px">${k}</b></td><td style="width:10px;vertical-align:bottom">:</td><td style="vertical-align:bottom">${line(v)}</td></tr>`;
+  const box = (k, v, role) => `<td style="width:50%;height:62px;vertical-align:top;border:1px solid #000;padding:2px 4px"><b>${k}</b><div style="height:30px;padding-top:4px">${esc(v || '')}</div><b>${role}</b></td>`;
+  const dec = d => `<b>${['ACC', 'NOT ACC'].map(x => (x === d ? `<span style="border:1px solid #000;border-radius:8px;padding:0 3px">${x}</span>` : x)).join(' / ')}</b>`;
+  const qc = r => `<td style="width:150px;vertical-align:top;padding:2px 4px;line-height:15px"><b>Qty Check</b> <span style="padding-left:14px">: ${esc(r.qc ?? '')}</span><br><b>OK</b> <span style="padding-left:43px">: ${esc(r.ok ?? '')}</span><br><b>NOT OK</b> <span style="padding-left:24px">: ${esc(r.ng ?? '')}</span><br><b>Decision</b> <span style="padding-left:18px">: ${dec(r.dec)}</span></td>`;
+  const th = (t, w) => `<th style="width:${w}px;font-size:9px;line-height:10px;padding:1px 2px">${t}</th>`;
+  const bar = (t, n) => `<tr><td colspan="${n}" style="background:#7f7f7f;color:#fff;text-align:center;font-weight:bold;font-size:11px">${t}</td></tr>`;
+  // A: one block per sorting row; the form has 5 defect lines per block, this report has one defect per row.
+  const blockA = r => `<tr><td rowspan="5" class="c" style="vertical-align:top;padding-top:3px">${esc(r.when || '')}</td><td rowspan="5" class="c" style="vertical-align:top;padding-top:3px">${esc(r.qty ?? '')}</td><td>${esc(r.defect || '')}</td><td class="c">${esc(r.reject ?? '')}</td>
+    <td rowspan="5" class="c" style="vertical-align:top;padding-top:3px">${esc(r.rework ?? '')}</td><td rowspan="5" class="c" style="vertical-align:top;padding-top:3px">${esc(r.accept ?? '')}</td>${qc(r).replace('<td ', '<td rowspan="5" ')}</tr>${'<tr><td>&nbsp;</td><td></td></tr>'.repeat(4)}`;
+  const isRe = r => r.action && r.action.startsWith('Regluing'), isOth = r => r.action === 'Others' || (r.action && !isRe(r));
+  const blockB = r => `<tr style="height:62px"><td class="c" style="vertical-align:top;padding-top:3px">${esc(r.when || '')}</td><td class="c" style="vertical-align:top;padding-top:3px">${esc(r.qty ?? '')}</td>
+    <td style="vertical-align:top;padding:2px 4px;line-height:15px">${tick(isRe(r))} Regluing the delaminated glue joints area.<br>${tick(isOth(r))} Others (please specify) : ${esc(r.spec || (isOth(r) && r.action !== 'Others' ? r.action : '') || '')}</td>
+    <td class="c" style="vertical-align:top;padding-top:3px">${esc(r.reject ?? '')}</td><td class="c" style="vertical-align:top;padding-top:3px">${esc(r.accept ?? '')}</td>${qc(r)}</tr>`;
   return `<div class="html2pdf__page-break"></div><div style="padding-top:6px">
-  <table class="top"><tr><td rowspan="3" style="width:70px;text-align:center;border-right:none;padding:5px 4px"><img src="${logo}" style="height:40px;display:block;margin:0 auto"></td>
-    <td rowspan="3" class="c" style="border-left:none"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:17px">SORTING &amp; REWORK REPORT</b></td>
+  <table class="top"><tr><td rowspan="3" class="c"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:17px">SORTING &amp; REWORK REPORT</b></td>
     <td style="width:75px">Doc. No.</td><td style="width:110px">CBB-QAC-FM-010</td></tr><tr><td>Rev.</td><td>V01</td></tr><tr><td>Eff. Date</td><td>01-Aug-25</td></tr></table>
-  <table style="margin-top:6px">${[['Subsidiaries', sel ? sel.name.toUpperCase() : (a.subsidiaries[0] || '')], ['Quality Alert (PNCR) No.', a.pncr], ['Reason', so.reason], ['Customer/Supplier', a.customer],
-    ['Part Name/Part No.', so.part], ['SO / DO / Job No.', a.soNo], ['Others Doc. Ref.', so.docRef], ['Lot Qty', so.lotQty]].map(([k, v]) => `<tr><td style="width:150px"><b>${k}</b></td><td>${esc(v || '')}</td></tr>`).join('')}</table>
-  <h4>A. SORTING DETAILS</h4><table><tr><th>Sorting Date, Time &amp; Manpower</th><th>Sorting Qty (pcs)</th><th>Defect</th><th>*Reject Qty (pcs)</th><th>**Rework Qty (pcs)</th><th>Accept Qty (pcs)</th>${qch}</tr>
-    ${so.rows.map(r => `<tr><td>${esc(r.when)}</td><td class="c">${esc(r.qty)}</td><td>${esc(r.defect)}</td><td class="c">${esc(r.reject)}</td><td class="c">${esc(r.rework)}</td><td class="c">${esc(r.accept)}</td>${qc(r)}</tr>`).join('')}</table>
-  <h4>B. REWORK DETAILS</h4><table><tr><th>Rework Date, Time &amp; Manpower</th><th>Rework Qty (pcs)</th><th>Actions</th><th>*Reject Qty (pcs)</th><th>Accept Qty (pcs)</th>${qch}</tr>
-    ${(so.rework.length ? so.rework : [{}]).map(r => `<tr><td>${esc(r.when)}</td><td class="c">${esc(r.qty)}</td><td>${esc(r.action)}</td><td class="c">${esc(r.reject)}</td><td class="c">${esc(r.accept)}</td>${qc(r)}</tr>`).join('')}</table>
-  <p style="font-size:9px">Accepted lot QC verification: Gen. Insp. Lvl. II, AQL 0.25. *Reject Qty that decided to scrap, please issue In-House Disposition. **Rework Qty, please continue B.${so.remarks ? '<br><b>Remarks:</b> ' + esc(so.remarks) : ''}</p>
-  <table class="nb" style="margin-top:10px"><tr>${sig('prepared', 'Prepared By (Leader/Supervisor)')}${sig('verified', 'Verified By (QC Inspector)')}${sig('apprProd', 'Approved By (Prod. Exec./Manager)')}${sig('apprQA', 'Approved By (QA Eng./Manager)')}</tr></table></div>`;
+  <table class="nb" style="margin-top:10px"><tr><td style="width:58%;vertical-align:top;padding:0"><table class="nb">
+    <tr><td style="width:115px;vertical-align:top"><b style="font-size:11px">Subsidiaries</b></td><td style="width:10px;vertical-align:top">:</td><td style="line-height:13px">${four.map(([c, n]) => `${tick(sel && c.split(' ').includes(sel.code))} ${n}`).join('<br>')}<br>${tick(!inFour && !!other)} Others: ${line(other)}</td></tr>
+    <tr><td style="height:34px;vertical-align:top;padding-top:8px"><b style="font-size:11px">Reason</b></td><td style="vertical-align:top;padding-top:8px">:</td><td style="padding-top:8px;line-height:13px">${tick(!ext)} Internal : In-house rejection<br>${tick(ext)} External : Customer return / supplier NC${so.reason ? `<br><i>${esc(so.reason)}</i>` : ''}</td></tr>
+    ${field('Customer/Supplier', a.customer)}${field('Part Name/Part No.', so.part)}${field('SO / DO / Job No.', [a.soNo, a.doNo].filter(Boolean).join(' / '))}${field('Others Doc. Ref.', so.docRef || a.pncr)}${field('Lot Qty', so.lotQty)}</table></td>
+    <td style="vertical-align:top;padding:0 0 0 14px"><table style="border-collapse:collapse"><tr>${box('Prepared By:', so.prepared, '(Leader/Supervisor)')}${box('Verified By:', so.verified, '(QC Inspector)')}</tr></table>
+      <table style="border-collapse:collapse;margin-top:8px"><tr>${box('Approved By:', so.apprProd, '(Prod. Exec./Manager)')}${box('Approved By:', so.apprQA, '(QA Eng./Manager)')}</tr></table>
+      <table style="margin-top:8px"><tr><td style="height:70px;vertical-align:top;padding:2px 4px;border:1px solid #000"><b>Remarks (if any):</b><div>${esc(so.remarks || '')}</div></td></tr></table>
+      <div style="font-size:9px;margin-top:6px;line-height:12px"><b>Notes:</b><br><b>*Reject Qty that decided to scrap, pls issue In-House Disposition Slip.</b><br><b>**Rework Qty, please continue B.</b></div></td></tr></table>
+  <table style="margin-top:10px">${bar('A. Sorting Details', 7)}<tr>${th('Sorting<br>Date, Time &amp; Manpower', 110)}${th('Sorting Qty<br>(pcs)', 60)}${th('Defect', 160)}${th('*Reject Qty<br>(pcs)', 60)}${th('**Rework Qty<br>(pcs)', 60)}${th('Accept Qty<br>(pcs)', 60)}${th('Accepted Lot QC Verification<br>(Gen. Insp.Lvl. II, AQL 0.25)', 150)}</tr>
+    ${pad(so.rows || [], 5).map(r => blockA(r || {})).join('')}</table>
+  <table style="margin-top:10px">${bar('B. Rework Details', 6)}<tr>${th('Rework<br>Date, Time &amp; Manpower', 110)}${th('Rework Qty<br>(pcs)', 60)}${th('Actions', 220)}${th('*Reject Qty<br>(pcs)', 60)}${th('Accept Qty<br>(pcs)', 60)}${th('Accepted Lot QC Verification<br>(Gen. Insp.Lvl. II, AQL 0.25)', 150)}</tr>
+    ${pad(so.rework || [], 3).map(r => blockB(r || {})).join('')}</table></div>`;
 }
+
 // CBB-QAC-FM-019 Rev V03 (two pages, as the Excel form), then extra photos and the FM-010 sorting report.
 function isoHtmlV3(a) {
   const logo = document.querySelector('header img').src, sel = companyOf(a.subsidiaries[0]);
   const lot = Math.max(0, ...a.defects.map(d => +d.lotSize || 0)), qty = a.defects.reduce((t, d) => t + (+d.defectQty || 0), 0);
   const tick = on => (on ? '☑' : '☐'), date = v => esc(isoDate(v));
-  const head = `<table class="top"><tr><td rowspan="3" style="width:70px;text-align:center;border-right:none;padding:5px 4px"><img src="${logo}" style="height:40px;display:block;margin:0 auto"></td>
-    <td rowspan="3" class="c" style="border-left:none"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:17px">PRODUCT NON-CONFORMANCE REPORT</b></td>
+  const head = p => `<div style="text-align:right;font-size:9px">Page ${p} of 2</div><table class="top"><tr><td rowspan="3" class="c"><b>CENTURY BOND BHD GROUP OF COMPANIES</b><br><b style="font-size:18px">PRODUCT NON-CONFORMANCE REPORT</b></td>
     <td style="width:75px">Doc. No.</td><td style="width:110px">CBB-QAC-FM-019</td></tr><tr><td>Rev.</td><td>V03</td></tr><tr><td>Eff. Date</td><td>01-Sep-26</td></tr></table>`;
   // The V03 form lists four subsidiaries; any other company prints under "Others".
   const four = [['PPJB', 'POLYPLUS PACKAGES (JB) SDN. BHD.'], ['PP', 'PROPULP PACKAGES SDN. BHD.'], ['PRB BIB', 'PRESTIGES PACKAGES SDN. BHD.'], ['MVP', 'MULTIVIEW PACKAGING SDN. BHD.']];
@@ -1720,7 +1738,7 @@ function isoHtmlV3(a) {
   const info = [['Issue By', a.issueBy], ['Issue To', a.to], ['', ''], ['Part Name', [a.model, a.customer && `(${a.customer})`].filter(Boolean).join(' ')], ['Batch No.', a.batchNo], ['DO No.', a.doNo],
     ['SO No.', a.soNo], ['PO No.', a.poNo], ['Lot Quantity', lot ? lot.toLocaleString('en-US') : ''], ['Defect Quantity', qty ? qty.toLocaleString('en-US') : ''], ['Defect %', lot ? (qty / lot * 100).toFixed(2) + '%' : '']];
   const box = `style="background:#8496b0;color:#fff;text-align:center;width:80px"`;
-  return `<div class="iso"><style>${ISO_CSS}.iso .v3s td{border:none;padding:1px 4px}</style>${head}
+  return `<div class="iso"><style>${ISO_CSS}.iso .v3s td{border:none;padding:1px 4px}</style>${head(1)}
   <table class="nb" style="margin-top:6px"><tr><td style="width:60%;border:1.5px solid #000;padding:4px 6px"><b>Subsidiaries :</b><div style="margin-left:6px">${subs}<span>${tick(!inFour && !!otherName)} Others: ${esc(otherName)}</span></div></td>
     <td style="text-align:right;padding-left:10px;line-height:20px"><b>PNCR No. :</b> ${esc(a.pncr)}<br><b>Issued Date :</b> ${date(a.issueDate)}<br><b>Target Replied Date :</b> ${date(due)}<br><i style="font-size:9px">Within five (5) working days</i></td></tr></table>
   ${bar('1. SOURCE', [['Internal', a.source === 'Internal'], ['Supplier (SCAR)', a.source === 'Supplier'], ['Customer Complaint', a.source === 'Customer'], [oth(a.source), isOther(a.source)]])}
@@ -1734,7 +1752,7 @@ function isoHtmlV3(a) {
   ${sec('6. ROOT CAUSE ANALYSIS', '(Conduct a detailed RCA using 5 Whys, Fishbone Analysis, or other appropriate tools)', `<i style="font-size:9px"><b>(Please attach the detailed investigation reports as supporting evidence)</b></i>
     <table class="nb v3s" style="margin-top:2px"><tr><td ${box}>WHAT?</td><td style="border-bottom:1px solid #556">${esc(w.what)}</td></tr><tr><td></td><td>&nbsp;</td></tr>
     ${[0, 1, 2, 3, 4].map(i => `<tr><td ${box}>Why #${i + 1}</td><td style="border-bottom:1px solid #556">${esc(w.w[i]?.q)}</td></tr><tr><td colspan="2">${w.w[i]?.a ? '• ' + esc(w.w[i].a) : '&nbsp;'}</td></tr>`).join('')}</table>`)}
-  <div class="html2pdf__page-break"></div><div style="padding-top:6px">${head}</div>
+  <div class="html2pdf__page-break"></div><div style="padding-top:6px">${head(2)}</div>
   ${sec('7. CORRECTIVE ACTION', '(with PIC, Target Date, Status)', `<i style="font-size:9px"><b>(Action to eliminate the cause of a nonconformity and to prevent recurrence.)</b></i>${rowsT(a.actions, 4)}`)}
   ${sec('8. PREVENTIVE ACTION', '(with PIC, Target Date, Status)', `<i style="font-size:9px"><b>(Action to eliminate the cause of a potential nonconformity or other potential undesirable situation)</b></i>${rowsT(a.preventive, 4)}`)}
   <table style="margin-top:8px"><tr><td colspan="2" style="background:#d9d9d9"><b>9. VERIFICATION</b> <i style="font-size:9px">(Follow-up Effectiveness)</i></td></tr>
@@ -1779,7 +1797,7 @@ async function makePdf(pncr = openPncr) {
     blob = await fr.contentWindow.html2pdf().set({
     margin: 8, filename: name, image: { type: 'jpeg', quality: 0.95 },
     // scrollX/Y 0: otherwise a scrolled phone page shifts the form down and cuts it off.
-    html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 }, jsPDF: { unit: 'mm', format: 'a4' },
+    html2canvas: { scale: 3, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 800 }, jsPDF: { unit: 'mm', format: 'a4' },
     pagebreak: { mode: ['css', 'legacy'] },
   }).from(d.querySelector('.iso')).outputPdf('blob'); } finally { window.scrollTo(0, y); fr.remove(); }
   return new File([blob], name, { type: 'application/pdf' });
@@ -1867,7 +1885,7 @@ function numberRows() { document.querySelectorAll('#action tbody').forEach(tb =>
 const QC = [{ k: 'qc', type: 'num', label: 'QC Qty Check' }, { k: 'ng', type: 'num', label: 'QC NOT OK' }, { k: 'ok', type: 'calc', label: 'QC OK (auto)' }, { k: 'dec', type: 'calc', label: 'Decision (auto)' }];
 const SA = [{ k: 'dt', type: 'dt', label: 'Sorting Date & Time' }, { k: 'pax', type: 'num', label: 'Manpower' }, { k: 'qty', type: 'num', label: 'Sorting Qty (pcs)' }, { k: 'defect', label: 'Defect' },
   { k: 'reject', type: 'num', label: 'Reject Qty (pcs)' }, { k: 'rework', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'accept', type: 'calc', label: 'Accept Qty (auto)' }, ...QC];
-const SB = [{ k: 'dt', type: 'dt', label: 'Rework Date & Time' }, { k: 'pax', type: 'num', label: 'Manpower' }, { k: 'qty', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'action', label: 'Actions' },
+const SB = [{ k: 'dt', type: 'dt', label: 'Rework Date & Time' }, { k: 'pax', type: 'num', label: 'Manpower' }, { k: 'qty', type: 'num', label: 'Rework Qty (pcs)' }, { k: 'action', type: 'sel', opts: ['Regluing the delaminated glue joints area', 'Others'], label: 'Actions' }, { k: 'spec', label: 'Others (please specify)' },
   { k: 'reject', type: 'num', label: 'Reject Qty (pcs)' }, { k: 'accept', type: 'calc', label: 'Accept Qty (auto)' }, ...QC];
 // Report view and PDF keep one "Date, Time & Manpower" text (old records have only that).
 const whenCols = (cols, l) => [{ k: 'when', label: l }, ...cols.filter(c => c.k !== 'dt' && c.k !== 'pax')];
