@@ -71,6 +71,10 @@
   .bellpanel { position:absolute; right:0; top:42px; width:340px; max-height:420px; overflow:auto; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 6px 20px #0003; z-index:20; }
   .bellpanel h3 { margin:0; padding:10px 12px; font-size:13px; border-bottom:1px solid var(--line); }
   .bellpanel a { display:block; padding:9px 12px; border-bottom:1px solid #eef2f6; color:inherit; text-decoration:none; cursor:pointer; font-size:13px; }
+  .bellpanel, .bellpanel a, .bellpanel h3, .bellpanel b { color:#14213d !important; } .bellpanel small { color:#5a6478 !important; }
+  .bellpanel i.code, .bellsum i { display:inline-block; min-width:26px; text-align:center; font:700 10.5px/1 sans-serif; font-style:normal; color:#fff !important; border-radius:6px; padding:4px 5px; margin-right:7px; vertical-align:1px; }
+  .bellsum { padding:8px 12px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:4px; } .bellsum i { margin:0; cursor:help; }
+  .bellpanel .late { color:#c62828; font-weight:700; }
   .bellpanel a:hover { background:#f0f6fc; } .bellpanel a.new { background:#fff8e1; } .bellpanel small { color:#667; display:block; }
   .toast { position:fixed; right:16px; bottom:16px; max-width:360px; background:var(--blue); color:#fff; padding:12px 16px; border-radius:6px; box-shadow:0 6px 20px #0004; cursor:pointer; z-index:30; }
   /* ---------- App look: soft gradient, glass cards, pill buttons (screen only; PDF uses the ISO layout) ---------- */
@@ -620,7 +624,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 g · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 h · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -1650,21 +1654,32 @@ new MutationObserver(labelCells).observe(document.querySelector('main'), { child
 
 // ---------- In-app notifications: bell + pop-up + Windows/phone notification while the app is open ----------
 // Each role is told about alerts waiting for it; the Issuer is told when their alert is closed.
-const notes = role => load().filter(a => role === 'ISSUER' ? a.status === 'CLOSED' && a.issueBy === userName() : a.status === role).reverse();
+// Stage codes on the bell (same on every device). RT = rejected back to the PIC.
+const STAGE = { CA: ['Waiting for PIC to fill Corrective Action', '#d9822b'], RT: ['Returned to PIC – correct and resubmit', '#c62828'],
+  PM: ['Waiting for Production Manager to sign', '#6a4fc9'], SM: ['Waiting for Sales Manager to sign', '#1f7fd1'], QA: ['Waiting for QA to verify and close', '#1b8a5a'] };
+const stageOf = a => a.status === 'PIC' ? (a.history.at(-1).step.startsWith('Rejected') ? 'RT' : 'CA') : a.status;
+// Admin (and every tester, who signs in as the Admin) sees ALL open alerts, oldest first, so PC and phone show the same list.
+// Other users at go-live: only the alerts at their own step (role from login).
+const notes = role => role === 'ALL' ? load().filter(a => NEXT[a.status]).sort((x, y) => x.issueDate < y.issueDate ? -1 : 1)
+  : load().filter(a => role === 'ISSUER' ? a.status === 'CLOSED' && a.issueBy === userName() : a.status === role).reverse();
 const noteKey = a => `${a.pncr}|${a.status}|${a.history.length}`;
-const seenStore = () => `qa-seen-${$('role').value}`;
+const seenStore = () => isAdmin() ? 'qa-seen-admin' : `qa-seen-${$('role').value}`;
 const getSeen = () => new Set(JSON.parse(localStorage.getItem(seenStore()) || '[]'));
 const noteText = a => a.status === 'CLOSED' ? 'Closed by QA'
   : a.status === 'PIC' && a.history.at(-1).step.startsWith('Rejected') ? `Returned: ${a.history.at(-1).step}` : STEP[a.status];
 function updateBell() {
-  const role = $('role').value, list = notes(role), seen = getSeen();
+  const role = isAdmin() ? 'ALL' : $('role').value, list = notes(role), seen = getSeen();
   const fresh = list.filter(a => !seen.has(noteKey(a)));
   // Action roles: count = alerts waiting. Issuer: count = closures not yet seen.
   const n = role === 'ISSUER' ? fresh.length : list.length;
   $('bellCount').textContent = n; $('bellCount').classList.toggle('hidden', !n);
   document.title = (n ? `(${n}) ` : '') + 'Quality Alert';
-  $('bellPanel').innerHTML = `<h3>${role === 'ISSUER' ? 'My alerts closed' : 'Waiting for you'} (${list.length})</h3>` + (list.map(a =>
-    `<a data-p="${esc(a.pncr)}" class="${seen.has(noteKey(a)) ? '' : 'new'}"><b>${esc(a.pncr)}</b> – ${esc(a.customer)}<small>${esc(noteText(a))} · ${fmt(a.history.at(-1).at)}</small></a>`).join('')
+  const head = role === 'ALL' ? `Open Quality Alerts (${list.length})` : `${role === 'ISSUER' ? 'My alerts closed' : 'Waiting for you'} (${list.length})`;
+  const codes = role === 'ALL' ? Object.entries(STAGE).map(([k, [t, c]]) => { const m = list.filter(x => stageOf(x) === k).length;
+    return m ? `<i style="background:${c}" title="${t}">${k} · ${m}</i>` : ''; }).join('') : '';
+  $('bellPanel').innerHTML = `<h3>${head}</h3>` + (codes ? `<div class="bellsum">${codes}</div>` : '') + (list.map(x => {
+    const k = stageOf(x), st = STAGE[k], d = NEXT[x.status] ? workDays(x.issueDate) : '';
+    return `<a data-p="${esc(x.pncr)}" class="${seen.has(noteKey(x)) ? '' : 'new'}">${st ? `<i class="code" style="background:${st[1]}">${k}</i>` : ''}<b>${esc(x.pncr)}</b> – ${esc(x.customer)}<small>${esc(st ? st[0] : noteText(x))} · ${fmt(x.history.at(-1).at)}${d !== '' ? ` · <span class="${d > 5 ? 'late' : ''}">${d} working days</span>` : ''}</small></a>`; }).join('')
     || '<a>Nothing for you now.</a>');
   return fresh;
 }
@@ -1687,7 +1702,7 @@ $('bell').onclick = () => {
 $('bellPanel').onclick = e => { const p = e.target.closest('[data-p]'); if (p) { $('bellPanel').classList.add('hidden'); openAlert(p.dataset.p); } };
 $('toast').onclick = () => { $('toast').classList.add('hidden'); openAlert($('toast').dataset.p); };
 document.addEventListener('click', e => { if (!e.target.closest('.bellbox')) $('bellPanel').classList.add('hidden'); });
-// shortcut: checks the database every 20 s while the app is open; use Supabase Realtime or Web Push if alerts must arrive with the app closed.
+// shortcut: checks the database every 5 s while the app is open; use Supabase Realtime or Web Push if alerts must arrive with the app closed.
 // Each check asks only "anything changed since last time?" (a few bytes); the full list loads only when something did.
 // Hidden app (other tab, phone locked) does not check at all. Full list every 20 s used ~3 GB/day per open device.
 async function poll() {
@@ -1699,8 +1714,9 @@ async function poll() {
   announce(updateBell());
   if (!$('inboxView').classList.contains('hidden')) lastList(); // keep the open list current
 }
-setInterval(poll, 20000);
+setInterval(poll, 5000);
 document.addEventListener('visibilitychange', poll); // catch up as soon as the app is opened again
+window.addEventListener('focus', poll);
 
 function showLogin(msg = '') { $('loginView').classList.remove('hidden'); $('loginMsg').textContent = msg; loginFx(); }
 // Picture 1182x730, chip centre at (596,322). Card and pulses follow it however 'cover' crops the picture.
