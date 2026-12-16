@@ -477,6 +477,22 @@
 .mlpage th{background:#eee;font-weight:700}.mlpage .r{text-align:right}.mlpage .late{color:#c00;font-weight:bold}
 .mlpage tr.void td{color:#888;text-decoration:line-through}.mlpage tr.void td:nth-child(12){text-decoration:none;color:#c00}
 .mlfoot{position:absolute;left:30px;right:30px;bottom:12px;font-size:8.5px;color:#444;display:flex;justify-content:space-between;gap:20px}
+/* Admin: Manage people (namelist in Supabase qa_users) */
+.ppl { position:fixed; inset:0; z-index:60; background:rgba(4,8,24,.72); display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:24px 12px; }
+.ppl.hidden { display:none; }
+.pplCard { width:min(980px,100%); background:#141a3a; color:#e8ecff; border:1px solid rgba(125,160,255,.25); border-radius:18px; padding:18px 20px; box-shadow:0 20px 60px rgba(0,0,0,.5); font-size:14px; }
+.pplCard h2 { margin:0 0 4px; font-size:20px; color:#fff; } .pplCard .sub { margin:0 0 14px; color:#9aa6d6; font-size:12.5px; }
+.pplForm { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 14px; }
+.pplCard label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:#9aa6d6; }
+.pplCard input[type=email], .pplCard input[type=text], .pplCard select { padding:9px 11px; border-radius:10px; border:1px solid rgba(125,160,255,.3); background:#0d1230; color:#fff; font-size:14px; }
+.pplRoles { display:flex; flex-wrap:wrap; gap:6px 14px; grid-column:1/-1; } .pplRoles label { flex-direction:row; align-items:center; color:#e8ecff; font-size:13px; }
+.pplBtns { display:flex; gap:10px; justify-content:flex-end; margin:12px 0 6px; flex-wrap:wrap; }
+.pplBtns button, .pplTbl button { padding:8px 16px; border-radius:10px; border:1px solid rgba(125,160,255,.35); background:transparent; color:#e8ecff; cursor:pointer; font-size:13px; }
+.pplBtns .go { background:linear-gradient(90deg,#7c5cff,#9b5cff); border:0; color:#fff; font-weight:600; }
+.pplMsg { min-height:18px; font-size:13px; } .pplMsg.err { color:#ff8a8a; } .pplMsg.ok { color:#6ee7a8; }
+.pplTbl { width:100%; border-collapse:collapse; margin-top:8px; font-size:13px; } .pplTbl th, .pplTbl td { text-align:left; padding:7px 6px; border-bottom:1px solid rgba(125,160,255,.15); vertical-align:top; }
+.pplTbl th { color:#9aa6d6; font-weight:600; font-size:12px; } .pplTbl tr.off td { opacity:.45; } .pplTbl td small { color:#9aa6d6; }
+@media (max-width:640px) { .pplTbl .hideS { display:none; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap">
@@ -713,6 +729,20 @@
     <button type="button" id="skipLogin" class="linkBtn">Continue without sign-in (test)</button>
   </div>
 </div>
+<div id="pplBox" class="ppl hidden" role="dialog" aria-label="Manage people"><div class="pplCard">
+  <h2>👥 Manage people</h2><p class="sub">Who can sign in, which company they see and what they can do. Changes work at the next sign-in; no new version is needed.</p>
+  <div class="pplForm">
+    <label>Company email<input id="pplEmail" type="email" placeholder="name@centurybond.com"></label>
+    <label>Full name<input id="pplName" type="text"></label>
+    <label>Company<select id="pplCo"><option value="PPJB">PPJB – Polyplus (JB)</option><option value="PRB">PRB – Prestige Paper Bag</option><option value="BIB">BIB – Prestige BIB</option><option value="PRB,BIB">PRB + BIB</option><option value="PPJB,PRB,BIB">PPJB + PRB + BIB</option><option value="ALL">ALL companies</option></select></label>
+    <label>Department<input id="pplDept" type="text" placeholder="e.g. Quality, Production"></label>
+    <div class="pplRoles" id="pplRoles"></div>
+    <label style="flex-direction:row;align-items:center;gap:8px;color:#e8ecff"><input id="pplActive" type="checkbox" checked> Can sign in (untick to remove access)</label>
+  </div>
+  <div class="pplBtns"><button type="button" id="pplNew">Clear form</button><button type="button" class="go" id="pplSave">Save person</button><button type="button" id="pplClose">Close</button></div>
+  <div id="pplMsg" class="pplMsg"></div>
+  <table class="pplTbl"><thead><tr><th>Name</th><th class="hideS">Email</th><th>Company</th><th>Role</th><th></th></tr></thead><tbody id="pplList"></tbody></table>
+</div></div>
 <div id="pvBox" class="pvbox hidden" role="dialog" aria-label="PDF preview"><div class="pvbar"><b id="pvTitle"></b><span><button type="button" id="pvDown">⬇ Download PDF</button><button type="button" id="pvShare">✉ Share</button><button type="button" id="pvClose">✕ Close</button></span></div><div class="pvscroll"><div id="pvPages"></div></div></div>
 
 <main>
@@ -729,6 +759,7 @@
       <button type="button" id="goDash"><i>📊</i>Dashboard</button>
       <button type="button" id="goMaster"><i>🖨</i>Master List</button>
       <button type="button" id="goManual"><i>📘</i>User Manual</button>
+      <button type="button" id="goPeople" class="hidden"><i>👥</i>Manage people</button>
     </div>
     <section id="draftBox" class="hidden" style="margin-top:10px"><h2>📝 My drafts (not sent yet)</h2><div id="draftList"></div></section>
   </div>
@@ -850,7 +881,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z34 · TEST · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z35 · TEST · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -1661,6 +1692,38 @@ async function master() {
   drawMaster();
 }
 $('mYear').onchange = $('mCo').onchange = $('mCat').onchange = drawMaster;
+// ---------- Admin: Manage people (Supabase qa_users through qa_user_list / qa_user_save; both check the Admin email) ----------
+// shortcut: the Admin email is not proven yet (test sign-in has no password); at go-live the functions read the Microsoft sign-in instead.
+const PPL_ROLES = ['QA (Admin)', 'QA (Issuer)', 'QA Supervisor', 'Production Manager', 'Sales Manager', 'PIC'];
+let pplRows = [];
+const rpc = (fn, body) => fetch('https://bznlbjirgltcozoltwbd.supabase.co/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error(j?.message || 'Database error ' + r.status); return j; });
+const pplMsg = (t, ok) => { $('pplMsg').textContent = t; $('pplMsg').className = 'pplMsg ' + (ok ? 'ok' : 'err'); };
+function pplFill(u = {}) {
+  $('pplEmail').value = u.email || ''; $('pplName').value = u.full_name || ''; $('pplDept').value = u.department || ''; $('pplActive').checked = u.active !== false;
+  const co = (u.companies || ['PPJB']).join(','); $('pplCo').value = [...$('pplCo').options].some(o => o.value === co) ? co : 'PPJB';
+  $('pplRoles').innerHTML = 'Role: ' + PPL_ROLES.map(r => `<label><input type="checkbox" value="${esc(r)}"${(u.roles || []).includes(r) ? ' checked' : ''}> ${esc(r)}</label>`).join('');
+}
+async function pplLoad() {
+  pplRows = await rpc('qa_user_list', { p_admin: userEmail() });
+  $('pplList').innerHTML = pplRows.map((u, i) => `<tr class="${u.active ? '' : 'off'}"><td>${esc(u.full_name)}<br><small>${esc(u.department || '')}${u.active ? '' : ' · no access'}</small></td><td class="hideS">${esc(u.email)}</td><td>${esc(u.companies.join(' + '))}</td><td>${esc(u.roles.join(', '))}</td><td><button type="button" data-ppl="${i}">Edit</button></td></tr>`).join('') || '<tr><td colspan="5">No one yet.</td></tr>';
+}
+async function openPeople() {
+  if (!isAdmin()) return;
+  pplFill(); pplMsg(''); $('pplBox').classList.remove('hidden');
+  try { await pplLoad(); } catch (err) { pplMsg(err.message); }
+}
+$('pplList').onclick = e => { const b = e.target.closest('[data-ppl]'); if (b) { pplFill(pplRows[+b.dataset.ppl]); pplMsg('Editing ' + pplRows[+b.dataset.ppl].full_name + '. Change and Save.', true); $('pplBox').scrollTop = 0; } };
+$('pplNew').onclick = () => { pplFill(); pplMsg(''); };
+$('pplClose').onclick = () => $('pplBox').classList.add('hidden');
+$('pplSave').onclick = () => busy($('pplSave'), async () => {
+  const roles = [...$('pplRoles').querySelectorAll('input:checked')].map(x => x.value);
+  try {
+    const e = await rpc('qa_user_save', { p_admin: userEmail(), p_email: $('pplEmail').value, p_name: $('pplName').value, p_companies: $('pplCo').value.split(','), p_roles: roles, p_department: $('pplDept').value, p_active: $('pplActive').checked });
+    await pplLoad(); pplFill(); pplMsg('Saved ' + e + (pplRows.find(u => u.email === e)?.active ? '. They can sign in now.' : '. Access is off: they cannot sign in.'), true);
+  } catch (err) { pplMsg(err.message); }
+});
+$('goPeople').onclick = openPeople;
 // Admin: take all deleted (VOID) alerts off the master list and its PDF. Rows stay in the database (data.hidden), so numbers are not reported as skipped.
 $('mHideVoid').onclick = () => busy($('mHideVoid'), async () => {
   if (!isAdmin() || !voids.length || !confirm(`Remove ${voids.length} deleted alert(s) from the Master List and its PDF? They are kept in the database but no longer shown.`)) return;
@@ -1790,6 +1853,7 @@ function setAvatar() {
 }
 function applyUser() {
   setAvatar();
+  $('goPeople').classList.toggle('hidden', !isAdmin());
   $('issueBy').value = userName();
   if ($('signName')) $('signName').value = userName();
 }
@@ -2527,7 +2591,7 @@ function drawPc() {
     + '<div class="pcard pctl"><h3>Filter</h3><span class="live"><i></i>Live · updates every 5 s</span>'
     + '<select id="pCo" aria-label="Company" style="width:auto"><option value="All">All companies</option>' + [...new Set(load().map(coOf))].sort().map(c => '<option value="' + esc(c) + '"' + (pc.co === c ? ' selected' : '') + '>' + esc(coName(c)) + '</option>').join('') + '</select>'
     + '<select id="pCat" aria-label="Category" style="width:auto"><option value="All">All categories</option>' + CATS.map(c => '<option value="' + c + '"' + (pc.cat === c ? ' selected' : '') + '>' + CAT_LBL[c] + '</option>').join('') + '</select>'
-    + '<button type="button" class="pghost" id="pGoMaster">🗂 Master List</button><button type="button" class="pghost" id="pGoManual">📘 User Manual</button></div></div>'
+    + '<button type="button" class="pghost" id="pGoMaster">🗂 Master List</button><button type="button" class="pghost" id="pGoManual">📘 User Manual</button>' + (isAdmin() ? '<button type="button" class="pghost" id="pGoPeople">👥 Manage people</button>' : '') + '</div></div>'
     + '<div class="pkpis"><div class="pcard pstat"><div><i style="background:#34d399">✓</i>Live register: ' + all.length + ' alerts</div><div><i style="background:#fb923c">!</i>Late (&gt; 5 days): ' + late.length + '</div><div><i style="background:#8b5cf6">%</i>Closed on time: ' + onTime + '%</div></div>'
     + kpi('Open alerts', '◷', open.length, late.length ? late.length + ' late' : 'none late', late.length ? 'bad' : 'ok', open.length / Math.max(1, all.length) * 100 * 5)
     + kpi('Issued this month', '▦', mN, chg === null ? '' : (chg > 0 ? '+' : '') + chg + '%', chg > 0 ? 'bad' : 'ok', mN / Math.max(1, lN, mN) * 100)
@@ -2562,7 +2626,7 @@ function drawPc() {
   $('pCo').onchange = e => { pc.co = e.target.value; drawPc(); }; $('pCat').onchange = e => { pc.cat = e.target.value; drawPc(); };
   $('pcView').querySelectorAll('.pcat').forEach(x => x.onclick = () => { pc.cat = pc.cat === x.dataset.cat ? 'All' : x.dataset.cat; drawPc(); });
   $('pcView').querySelectorAll('.pact').forEach(x => x.onclick = () => openAlert(x.dataset.p));
-  $('pGoMaster').onclick = $('pMaster').onclick = master; $('pGoManual').onclick = $('pManual').onclick = () => $('manualTab').click();
+  $('pGoMaster').onclick = $('pMaster').onclick = master; $('pGoManual').onclick = $('pManual').onclick = () => $('manualTab').click(); if ($('pGoPeople')) $('pGoPeople').onclick = openPeople;
   $('pGoAlerts').onclick = $('pAll').onclick = () => route(true); $('pGoTracker').onclick = dashboard; $('pIssue').onclick = issueForm;
   if ($('pDrafts')) $('pDrafts').onclick = home;
   $('pFind').onsubmit = e => { e.preventDefault(); const q = $('pQ').value.trim().toUpperCase(); if (!q) return;
