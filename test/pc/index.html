@@ -478,7 +478,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap">
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap">
 <style id="pcTheme">
 @media screen {
   :root { --pbg:#0e0b1a; --pcard:rgba(255,255,255,.045); --pedge:rgba(255,255,255,.09); --ptxt:#ece9f7; --pmut:#9b95b8; --pacc:#8b5cf6; --pacc2:#a78bfa; --pcyan:#67e8f9; }
@@ -547,31 +547,41 @@
 
   /* ---------- Overview page ---------- */
   #pcView { display:flex; flex-direction:column; gap:18px; }
-  .pwel { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; } .pwel .live { white-space:nowrap; } .pwel select { max-width:210px; }
-  /* Greeting with the planet animation (Overview top-left) */
-  .pgreet { position:relative; margin-right:auto; padding:6px 90px 6px 0; min-height:190px; display:flex; flex-direction:column; justify-content:center; }
-  .pgreet small { white-space:nowrap; font-size:12.5px; letter-spacing:3.5px; color:#a8b4e8; font-weight:600; }
-  .pgreet .hi { font-size:24px; color:#e4e9ff; margin-top:10px; }
-  .pgreet .nm { font-family:Georgia, 'Times New Roman', serif; font-size:58px; line-height:1.05; color:#fff; position:relative; z-index:2; }
-  .pgreet .nm::after { content:'✦'; font-size:26px; color:#a5b4fc; margin-left:10px; vertical-align:middle; animation:ptw 2.6s ease-in-out infinite; }
-  .pgreet q { font-style:italic; font-size:16px; color:#c7d2fe; max-width:330px; margin-top:8px; position:relative; z-index:2; }
-  .pplanet { position:absolute; left:110px; top:50%; width:170px; height:170px; transform:translateY(-50%); pointer-events:none; z-index:1; }
-  .pplanet .ball { position:absolute; inset:18px; border-radius:50%; background:radial-gradient(circle at 32% 28%, #a5b4fc 0%, #6366f1 30%, #3b1d8f 65%, #120a35 100%);
-    box-shadow:0 0 50px rgba(129,140,248,.45), inset -14px -18px 40px rgba(0,0,0,.45); opacity:.85; animation:pbob 6s ease-in-out infinite; }
-  .pplanet .ball::after { content:''; position:absolute; inset:22%; border:1px solid rgba(199,210,254,.35); transform:rotate(45deg) skew(12deg, 12deg); border-radius:12%; }
-  .pplanet .ring { position:absolute; left:-55px; right:-55px; top:50%; height:46px; margin-top:-23px; border:2px solid rgba(103,232,249,.55); border-radius:50%; animation:pspin 14s linear infinite; }
-  .pplanet .ring.r2 { left:-25px; right:-25px; height:150px; margin-top:-75px; border-color:rgba(167,139,250,.35); border-width:1.5px; animation-duration:22s; animation-direction:reverse; }
-  .pplanet .ring i { position:absolute; top:-5px; left:50%; width:9px; height:9px; border-radius:50%; background:#67e8f9; box-shadow:0 0 10px #67e8f9; }
-  .pplanet b { position:absolute; width:4px; height:4px; border-radius:50%; background:#fff; animation:ptw 3s ease-in-out infinite; }
-  @keyframes pspin { from { transform:rotate(-18deg) rotateX(0); } 50% { transform:rotate(-8deg); } to { transform:rotate(-18deg); } }
-  @keyframes pbob { 50% { transform:translateY(-6px) scale(1.02); } }
-  @keyframes ptw { 50% { opacity:.25; transform:scale(.7); } }
-  @media (prefers-reduced-motion: reduce) { .pplanet *, .pgreet .nm::after { animation:none !important; } }
-  .pwel h2 { margin:0 auto 0 0; font-size:30px; font-weight:600; letter-spacing:-.6px; color:#fff; }
-  .pwel h2 em { font-style:normal; background:linear-gradient(90deg, #a78bfa, #c084fc); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .pwel .live { color:var(--pmut); font-size:12.5px; margin-right:6px; } .pwel .live i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#34d399; margin-right:6px; box-shadow:0 0 8px #34d399; }
+  /* Overview hero: same design as the phone Home (tools/mobile.js .mhero), laid out wide */
+  .phero { display:grid; grid-template-columns:minmax(0,1fr) 300px 64px 290px; gap:18px; align-items:stretch; }
+  .phero .ptxt { display:flex; flex-direction:column; justify-content:center; min-width:0; }
+  .phero .mtag { font-size:12px; letter-spacing:3px; color:#8d9cc6; text-transform:uppercase; }
+  .phero .hi { font-size:22px; color:#d6defa; margin-top:12px; }
+  .phero .nm { font:500 56px/1.05 'Playfair Display', Georgia, serif; color:#fff; margin:2px 0 10px; text-shadow:0 0 18px rgba(139,92,246,.5); }
+  .phero .nm span { font:inherit; color:#22d3ee; font-size:32px; vertical-align:10px; text-shadow:0 0 12px #22d3ee; }
+  .phero .qt { font-size:16px; line-height:1.4; color:#b8c4ea; font-style:italic; max-width:440px; }
+  .phero .mfocus { margin-top:16px; max-width:470px; }
+  .phero .mfocus h3 { display:flex; align-items:center; gap:10px; font-size:16px; }
+  .phero .mfocus small { display:block; font-size:14px; color:#d6defa; margin:8px 0 10px; }
+  .mprog { display:flex; align-items:center; gap:12px; font-size:13px; color:#8d9cc6; }
+  .mprog div { flex:1; height:7px; border-radius:9px; background:rgba(255,255,255,.1); overflow:hidden; } .mprog i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg, #22d3ee, #8b5cf6); box-shadow:0 0 10px #22d3ee; }
+  .mico { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; border:1.5px solid #22d3ee; color:#22d3ee; box-shadow:0 0 8px rgba(34,211,238,.5); font-size:13px; flex:none; }
+  .morb { position:relative; width:300px; height:300px; align-self:center; pointer-events:none; }
+  .morb .core { position:absolute; inset:50px; border-radius:50%;
+    background:radial-gradient(circle at 38% 32%, rgba(255,255,255,.95) 0 3%, rgba(125,211,252,.85) 10%, rgba(99,102,241,.7) 38%, rgba(76,29,149,.55) 62%, rgba(4,9,32,0) 72%);
+    box-shadow:0 0 50px rgba(99,102,241,.7), 0 0 90px rgba(34,211,238,.35); animation:mpulse 4s ease-in-out infinite; }
+  .morb svg { position:absolute; inset:0; width:100%; height:100%; }
+  .morb .spin { transform-origin:100px 100px; animation:mspin 18s linear infinite; } .morb .spin2 { transform-origin:100px 100px; animation:mspin 28s linear infinite reverse; }
+  @keyframes mspin { to { transform:rotate(360deg); } } @keyframes mpulse { 50% { transform:scale(1.04); filter:brightness(1.15); } }
+  .mside { display:flex; flex-direction:column; justify-content:space-around; gap:6px; padding:10px 6px; border-radius:20px; background:rgba(10,18,52,.55); border:1px solid rgba(125,160,255,.2); }
+  .mside button { all:unset; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 0; border-radius:12px; font-size:10.5px; letter-spacing:.8px; color:#8d9cc6; }
+  .mside button b { font-size:15px; font-weight:600; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; border:1px solid currentColor; letter-spacing:0; }
+  .mside button.on { color:#22d3ee; } .mside button.on b { box-shadow:0 0 10px currentColor; } .mside button:hover b { background:rgba(255,255,255,.06); }
+  .pctl { display:flex; flex-direction:column; gap:10px; justify-content:center; }
+  .pctl h3 { font-size:15px; } .pctl select, .pctl .pghost { width:100% !important; }
+  .pctl .live { color:var(--pmut); font-size:12.5px; } .pctl .live i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#34d399; margin-right:6px; box-shadow:0 0 8px #34d399; }
+  @media (max-width:1250px) { .phero { grid-template-columns:minmax(0,1fr) 220px 64px; } .phero .pctl { grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; align-items:center; } .pctl select, .pctl .pghost { width:auto !important; } .morb { width:220px; height:220px; } .morb .core { inset:36px; } }
+  @media (prefers-reduced-motion: reduce) { .morb .core, .morb .spin, .morb .spin2 { animation:none !important; } }
   .pghost { border-radius:999px !important; padding:10px 18px !important; background:rgba(255,255,255,.05) !important; border:1px solid var(--pedge) !important; color:var(--ptxt) !important; }
-  .pcard { background:var(--pcard); border:1px solid var(--pedge); border-radius:20px; padding:18px 20px; min-width:0; }
+  .pcard { background:rgba(22,34,82,.42); border:1px solid rgba(125,160,255,.2); border-radius:20px; padding:18px 20px; min-width:0; position:relative;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 26px rgba(0,0,0,.3); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  .pcard::before { content:''; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none; /* phone .mg gradient edge */
+    background:linear-gradient(135deg, rgba(34,211,238,.45), transparent 40%, transparent 60%, rgba(139,92,246,.45)); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
   .pcard h3 { margin:0; font-size:16px; font-weight:600; color:#fff; }
   .phd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
   .pkpis { display:grid; grid-template-columns:1.05fr repeat(4, 1fr); gap:14px; }
@@ -798,7 +808,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z22 · TEST · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z23 · TEST · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -2422,13 +2432,23 @@ function drawPc() {
   const chg = lN ? Math.round((mN - lN) / lN * 100) : null;
   const kpi = (t, icon, v, chip, cls, pct) => '<div class="pcard pkpi"><small>' + t + '<span>' + icon + '</span></small><b>' + v + (chip ? ' <span class="chip ' + cls + '">' + chip + '</span>' : '') + '</b><div class="pbar"><i style="width:' + Math.min(100, Math.max(2, pct)) + '%"></i></div></div>';
   const sorted = [...open].sort((x, y) => pc.sort === 'Oldest' ? (x.issueDate < y.issueDate ? -1 : 1) : pc.sort === 'Most late' ? workDays(y.issueDate) - workDays(x.issueDate) : (x.issueDate < y.issueDate ? 1 : -1)).slice(0, 6);
-  $('pcView').innerHTML = '<div class="pwel"><div class="pgreet"><div class="pplanet" aria-hidden="true"><span class="ring"><i></i></span><span class="ring r2"></span><span class="ball"></span>'
-    + '<b style="left:-20px;top:20px"></b><b style="left:180px;top:10px;animation-delay:1s"></b><b style="left:200px;top:150px;animation-delay:2s"></b><b style="left:30px;top:170px;animation-delay:.5s"></b></div>'
-    + '<small>ISSUE · ACT · VERIFY · CLOSE</small><div class="hi">Good ' + (new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 18 ? 'Afternoon' : 'Evening') + ',</div>'
-    + '<div class="nm">' + esc(userName().split(' ')[0] || 'there') + '</div><q>Every alert closed on time keeps our customers safe.</q></div><span class="live"><i></i>Live · updates every 5 s</span>'
+  const closedM = closed.filter(a => a.closeDate.startsWith(thisM)), target = closedM.length + open.length;
+  const M_COL = { CA: '#f97316', PM: '#a78bfa', SM: '#38bdf8', QA: '#34d399' }, h = new Date().getHours();
+  $('pcView').innerHTML = '<div class="phero"><div class="ptxt"><div class="mtag">Issue · Act · Verify · Close</div>'
+    + '<div class="hi">' + (h < 12 ? 'Good Morning,' : h < 18 ? 'Good Afternoon,' : 'Good Evening,') + '</div><div class="nm">' + esc(userName().split(' ')[0] || 'there') + ' <span>✦</span></div>'
+    + '<div class="qt">"Every alert closed on time keeps our customers safe."</div>'
+    + '<div class="pcard mfocus"><h3><span class="mico">◎</span>This Month\'s Focus</h3><small>Close every open Quality Alert</small><div class="mprog"><div><i style="width:' + (target ? closedM.length / target * 100 : 100) + '%"></i></div>' + closedM.length + ' / ' + target + '</div></div></div>'
+    + '<div class="morb" aria-hidden="true"><div class="core"></div><svg viewBox="0 0 200 200"><g class="spin" fill="none" stroke-linecap="round">'
+    + '<ellipse cx="100" cy="100" rx="96" ry="30" stroke="rgba(34,211,238,.55)" stroke-width="1.2" transform="rotate(-18 100 100)"/><ellipse cx="100" cy="100" rx="92" ry="22" stroke="rgba(167,139,250,.5)" stroke-width="1" transform="rotate(24 100 100)"/>'
+    + '<circle cx="12" cy="84" r="2.5" fill="#67e8f9"/><circle cx="186" cy="120" r="2" fill="#c4b5fd"/></g><g class="spin2" fill="#e0f2fe">'
+    + [[60, 30], [150, 40], [170, 160], [40, 150], [100, 10], [25, 60], [180, 80], [120, 190]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1.3" opacity=".8"/>').join('')
+    + '</g><g stroke="rgba(186,230,253,.35)" stroke-width=".7" fill="none"><path d="M70 78L100 62L128 82L120 118L86 124L70 78L100 100L128 82M100 100L120 118M100 100L86 124"/></g></svg></div>'
+    + '<div class="mside">' + ['CA', 'PM', 'SM', 'QA'].map(k => { const n = open.filter(a => stageOf(a) === k || (k === 'CA' && stageOf(a) === 'RT')).length;
+      return '<button type="button" class="' + (n ? 'on' : '') + '" data-stage="' + k + '" title="' + esc(STAGE[k][0]) + '"><b style="color:' + M_COL[k] + '">' + n + '</b>' + k + '</button>'; }).join('') + '</div>'
+    + '<div class="pcard pctl"><h3>Filter</h3><span class="live"><i></i>Live · updates every 5 s</span>'
     + '<select id="pCo" aria-label="Company" style="width:auto"><option value="All">All companies</option>' + [...new Set(load().map(coOf))].sort().map(c => '<option value="' + esc(c) + '"' + (pc.co === c ? ' selected' : '') + '>' + esc(coName(c)) + '</option>').join('') + '</select>'
     + '<select id="pCat" aria-label="Category" style="width:auto"><option value="All">All categories</option>' + CATS.map(c => '<option value="' + c + '"' + (pc.cat === c ? ' selected' : '') + '>' + CAT_LBL[c] + '</option>').join('') + '</select>'
-    + '<button type="button" class="pghost" id="pGoMaster">🗂 Master List</button><button type="button" class="pghost" id="pGoManual">📘 User Manual</button></div>'
+    + '<button type="button" class="pghost" id="pGoMaster">🗂 Master List</button><button type="button" class="pghost" id="pGoManual">📘 User Manual</button></div></div>'
     + '<div class="pkpis"><div class="pcard pstat"><div><i style="background:#34d399">✓</i>Live register: ' + all.length + ' alerts</div><div><i style="background:#fb923c">!</i>Late (&gt; 5 days): ' + late.length + '</div><div><i style="background:#8b5cf6">%</i>Closed on time: ' + onTime + '%</div></div>'
     + kpi('Open alerts', '◷', open.length, late.length ? late.length + ' late' : 'none late', late.length ? 'bad' : 'ok', open.length / Math.max(1, all.length) * 100 * 5)
     + kpi('Issued this month', '▦', mN, chg === null ? '' : (chg > 0 ? '+' : '') + chg + '%', chg > 0 ? 'bad' : 'ok', mN / Math.max(1, lN, mN) * 100)
@@ -2459,6 +2479,7 @@ function drawPc() {
   drawTrend();
   $('pSeg').onclick = e => { const b = e.target.closest('button'); if (b) { pc.mode = b.textContent; drawPc(); } };
   $('pSort').onchange = e => { pc.sort = e.target.value; drawPc(); };
+  document.querySelectorAll('.mside button').forEach(b => b.onclick = () => $('pGoAlerts').click());
   $('pCo').onchange = e => { pc.co = e.target.value; drawPc(); }; $('pCat').onchange = e => { pc.cat = e.target.value; drawPc(); };
   $('pcView').querySelectorAll('.pcat').forEach(x => x.onclick = () => { pc.cat = pc.cat === x.dataset.cat ? 'All' : x.dataset.cat; drawPc(); });
   $('pcView').querySelectorAll('.pact').forEach(x => x.onclick = () => openAlert(x.dataset.p));
