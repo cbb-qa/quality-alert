@@ -765,7 +765,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z7 · TEST · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z8 · TEST · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -944,30 +944,99 @@ function cancelIssue() {
 $('cancelBtn').onclick = $('cancelTop').onclick = cancelIssue;
 
 // shortcut: "Fill test data" button for testing; remove fillTest() and its button before go-live.
-const TESTS = [
-  { to: 'Zairi', issueBy: 'Imran', dept: 'Production (Corrugator)', soNo: '12-2026-00071', customer: 'Ecosense', model: 'ECR005', sub: 1, stop: ['N', 'Y', 'N'],
-    defects: [['Delamination', 29045, 6000], ['Board warp', 29045, 450]] },
-  { to: 'Kumar', issueBy: 'Aisyah', dept: 'Printing', soNo: '12-2026-00072', customer: 'Panasonic', model: 'PN-220', sub: 0, stop: ['Y', 'Y', 'N'],
-    defects: [['Print colour off shade', 5000, 350]] },
-  { to: 'Rajesh', issueBy: 'Imran', dept: 'Production (Converting)', soNo: '12-2026-00073', customer: 'Pegatron', model: 'PG-BOX-7', sub: 2, stop: ['N', 'N', 'Y'],
-    defects: [['Wrong die-cut dimension', 8000, 640], ['Crushed flute', 8000, 120]] },
+// Worked examples from the V03 Excel (sheets "e.g. Internal", "e.g. Supplier", "e.g. Customer1", "e.g. Customer2").
+// Issue form, PIC step (5-8) and QA step (9) each have a "Fill test data" button using the same example.
+const EXAMPLES = [
+  { src: 'Internal', sub: 'Polyplus Packages (JB)', det: 'In-process', to: 'Ah Siang (Prod.), Zaifuddin (QC)', dept: 'Production', customer: 'PGEO', model: '20KG SANIA',
+    batchNo: 'Refer below', doNo: 'Still at corrugated board stage', soNo: '06-2026-00485, 00536, 00464', poNo: '8325041181, 1069, 1178', sort: true,
+    detail: 'Delamination detected during printing stage.', defects: [['Corrugated board delamination', 3360, 3000]],
+    c5: [['Product trace: Work Order # 07-2026-00051, 52, 53', 'Siang', 'Closed'], ['100% sort affected boards and scrap delaminated boards.', 'Siang', 'Closed']],
+    what: 'Corrugated board delamination', why: [
+      ['Why did delamination occur during printing?', 'Corrugated board layers separated during the printing process.'],
+      ['Why did the layers separate?', 'The bonding strength between the paper layers was insufficient.'],
+      ['Why was the bonding strength insufficient?', 'The starch glue did not provide sufficient bonding during the corrugation process.'],
+      ['Why did the starch glue provide insufficient bonding?', 'The pre-mixed starch glue viscosity was outside the required control range, affecting glue application and bonding performance.'],
+      ['Why was the glue viscosity outside the required range?', 'The glue kitchen mixing/control parameters and viscosity verification were not adequately controlled before releasing the pre-mixed glue to production.']],
+    c7: [['Check and adjust starch glue viscosity at Glue Kitchen before release to production.', 'Prod.'], ['Verify glue viscosity at the corrugator before and during production.', 'Prod., QC']],
+    c8: [['Establish clear viscosity specification and verification frequency for pre-mixed starch glue.', 'Prod., QA'], ['Record glue viscosity results for each glue batch before release to next process.', 'Prod.'],
+      ['Train Glue Kitchen and Production personnel on viscosity control and reaction to OOS results.', 'Prod., QA'], ['Monitor glue viscosity and bonding quality for the next 3 production batches to verify effectiveness.', 'Prod., QAQC']],
+    evidence: 'Three consecutive production lots verified after implementation. No recurrence observed.' },
+  { src: 'Supplier', sub: 'Polyplus Packages (JB)', det: 'Customer', to: 'Xie Feng Cheng (Carlos), ND Paper', dept: 'QA', customer: 'ND Paper', model: 'Paper Roll K250',
+    batchNo: '51K605', doNo: 'All K250 with paper ID start with 51K605', soNo: '', poNo: '', sort: false,
+    detail: '29/06 & 03/07: Received 2 customer complaints about glue joint easily detached. The investigation confirmed that the glue joint failure was caused by paper fiber separation. Although the paper met the current ply bond specification (≥180 J/m²), the test is conducted on relatively small sample areas and may not represent the variation in internal fiber bonding strength throughout the entire paper roll. As a result, localized weak fiber areas can pass incoming inspection but fail under finished goods application. 13/07: In-house production also facing similar issue. Lot / defect qty: refer DCR 2607-01, DCR 2607-02.',
+    defects: [['Delamination at carton joint (top layer peeling)', 0, 0]],
+    c5: [['Verified that no remaining stock from the affected batch.', 'Cheng Wei', 'Closed'], ["Investigation confirmed that the paperboard plybond strength complied with the product specification (>180 J/m²). Both supplier's and customer's test results met the requirement.", 'Cheng Wei', 'Closed']],
+    what: 'Delamination occurred at the carton joint area, with peeling observed at the top paperboard layer.', why: [
+      ['Why did delamination occur at the carton joint?', 'Because localized peeling stress generated during carton gluing/forming exceeded the bonding strength of the top paperboard layer.'],
+      ['Why did the localized peeling stress exceed the top-layer bonding limit?', 'Because the joint area was subjected to concentrated stress during the gluing, compression and/or forming process.'],
+      ['Why was the joint area subjected to excessive localized stress?', 'Because the joint design and/or converting conditions may have generated higher peeling stress at the top layer than other areas of the carton.'],
+      ['Why was this condition not detected during routine inspection?', 'Because routine plybond testing verifies compliance with the paperboard material specification but does not reproduce the localized peeling stress generated during the carton converting process.'],
+      ['Why was the converting-related peeling risk not identified before production/customer use?', 'Because the existing quality control focused primarily on material specification compliance and did not include a specific validation or control for joint-area peeling resistance under actual converting conditions.']],
+    c7: [['Increase the dosage of cationic starch in the top layer to enhance fiber bonding strength.', 'Cheng Wei'], ['Slightly increase the refining level to further strengthen fiber-to-fiber bonding.', 'Cheng Wei']],
+    c8: [['Extend the length of the joint area so that it reaches the top and bottom flaps of the carton, to distribute the concentrated stress during sealing and handling.', 'Prod.'],
+      ['Increase the effective bonding area of the joint area (GB/T 6543-2008: joint width ≥ 30 mm, adhesive coverage ≥ 70%, glue width ≥ 21 mm).', 'Prod.'],
+      ['Increase the adhesive application amount during folder gluer operation (without glue squeeze out).', 'Prod.'],
+      ['Increase the pressure of the compression rollers to promote adhesive penetration and allow sufficient curing time.', 'Prod.'],
+      ['Adjust the scoring depth to reduce localized stiffness and peeling stress during carton inflation and forming.', 'Prod.']],
+    evidence: 'Internal decided to restrict the use of K250ND on BUNGE products.' },
+  { src: 'Customer', sub: 'Prestige Packages Sdn. Bhd. (Paper Bag)', det: 'Customer', to: 'Mr. Zubaidi (Production Exec.)', dept: 'Production', customer: 'SIKA KIMIA', model: 'SIKA SCREED 138 40KG',
+    batchNo: 'Prod. Date 30.01.2026', doNo: 'Delivered to Customer on 26.02.2026', soNo: '25120129-1', poNo: '', sort: true,
+    detail: 'Customer complaint received on 13.03.2026. Overflued at valve area. The valve cannot open. 9 pallets affected; 2 pallets returned for sorting. 7 pallets remaining affected but continued in use due to operational needs.',
+    defects: [['Valve area over-glued (valve cannot open)', 45000, 10000]],
+    c5: [['In-house stock = 0', 'Zubaidi', 'Closed'], ['100% sort and rework returned 10,000 pcs.', 'Zubaidi', 'Closed'], ['Inspect all sorted/reworked bags (CBB-QAC-FM-010 Sorting & Rework Insp.) before release.', 'Farah', 'Closed']],
+    what: 'Valve area was over-glued, causing the valve to stick and unable to open.', why: [
+      ['Why was the valve area over-glued?', 'Because excess glue leaked into the valve opening area during bag production.'],
+      ['Why did excess glue leak into the valve opening area?', 'Because the glue application amount was higher than the required product requirement, resulting in excessive glue squeeze-out.'],
+      ['Why was the glue application amount higher than the requirement?', 'Because the glue application quantity and position were not adequately controlled or verified during production.'],
+      ['Why were the glue quantity and position not adequately controlled or verified?', 'Because the existing process control/inspection method did not clearly define the required glue quantity, application position, and verification criteria for the valve area.'],
+      ['Why were the control and verification criteria not clearly defined?', 'Because the process standard for valve-area gluing was insufficiently established and implemented, resulting in inadequate control of glue application.']],
+    c7: [['Standardize glue application quantity and position at valve area.', 'Prod.'], ['Enhance first-piece and in-process inspection for excess glue and valve opening condition.', 'Prod., QAQC']],
+    c8: [['Update WI/inspection standard and train operators on revised requirements.', 'Prod., QA'], ['Monitor next 3 production lots to verify effectiveness and prevent recurrence.', 'QAQC']],
+    evidence: 'Three consecutive production lots verified after implementation. No recurrence observed.' },
+  { src: 'Customer', sub: 'Pro Pulp', det: 'Customer', to: 'Propulp Packages Sdn Bhd', dept: 'Production', customer: 'Suntone Technology (M) Sdn Bhd', model: 'HP100-Top & HP100-Bottom',
+    batchNo: 'Refer table beside', doNo: 'Refer table beside', soNo: '', poNo: 'Refer table beside', sort: true,
+    detail: 'Black foreign material detected on the products at customer site. Defect qty: need sorting first after returned.',
+    defects: [['Black foreign material', 5040, 0]],
+    c5: [['Sorting, rework and verify in-house stock: HP100-Top 2,880 pcs (OK 2,849, rework 31, 1.08%); HP100-Bottom 4,320 pcs (OK 4,282, rework 38, 0.88%).', 'Mamun (Prod.), Nas (QC)', 'Closed'], ['To follow up with customer the collection date.', 'Eric (Sales)', 'Open']],
+    what: 'Black foreign material was embedded in the molded pulp product.', why: [
+      ['Why was the foreign material embedded in the product?', 'Recycled fiber contaminants were not completely dispersed/removed during the pulping process.'],
+      ['Why were the contaminants not completely removed?', 'The pulping process was not fully effective in removing localized black contaminants from the recycled fiber material.'],
+      ['Why was the defect not detected before shipment?', 'The existing visual inspection was insufficient to consistently identify isolated black contaminants.'],
+      ['Why was the visual inspection insufficient?', 'The inspection standard did not provide sufficiently clear defect identification criteria and visual references for black foreign material.']],
+    c7: [['Segregate all finished goods related to the affected production lots.', 'Prod.', 'Closed'], ['Conduct 100% visual sorting and rework of available in-house stock.', 'Prod., QC', 'Closed'],
+      ['Verify 100% of accepted sorted/reworked quantity before release.', 'QAQC', 'Closed'], ['Brief Prod. and QC personnel on black foreign material identification and inspection requirements.', 'Prod., QA']],
+    c8: [['Review and update the visual inspection standard with clear OK/NG photographs, specifically for black foreign material.', 'QA'], ['Conduct refresher training for Production and QC personnel on defect recognition and inspection requirements.', 'Prod., QA'],
+      ['Apply enhanced visual inspection for the next 3 consecutive production lots, with acceptance criteria of 0 black foreign material.', 'QAQC']],
+    evidence: 'Three consecutive production lots verified after implementation. No recurrence observed.' },
 ];
 let testNo = 0;
 function fillTest() {
-  const t = TESTS[testNo++ % TESTS.length];
-  $('sub').selectedIndex = t.sub + 1;
-  ['to', 'dept', 'soNo', 'customer', 'model'].forEach(k => $(k).value = t[k]);
+  const t = EXAMPLES[testNo++ % EXAMPLES.length];
+  document.querySelector(`input[name=src][value="${t.src}"]`).checked = true; srcChanged();
+  $('sub').value = [...$('sub').options].find(o => o.value.startsWith(t.sub))?.value || ''; $('sub').dispatchEvent(new Event('change'));
+  ['to', 'dept', 'soNo', 'customer', 'model', 'batchNo', 'doNo', 'poNo'].forEach(k => $(k).value = t[k]); $('detailTxt').value = t.detail;
   $('picEmail').value = 'pic@example.com'; $('supEmail').value = 'qa.supervisor@example.com'; $('supplierEmail').value = 'supplier@example.com'; // test only
-  document.querySelector('input[name=det][value=In-process]').checked = true; document.querySelector('input[name=con][value="Product Quality"]').checked = true;
-  $('batchNo').value = 'B' + (1000 + testNo); $('detailTxt').value = 'Detected at in-process check, line 2, day shift.';
-  ['stopProd', 'stopShip', 'release'].forEach((k, i) => $(k).value = t.stop[i]);
-  $('defectGroup').value = DEFECT_GROUPS[testNo % DEFECT_GROUPS.length]; $('extInt').value = testNo % 3 ? 'INTERNAL' : 'EXTERNAL'; $('cost').value = (testNo * 37.5).toFixed(2);
+  document.querySelector(`input[name=det][value="${t.det}"]`).checked = true; document.querySelector('input[name=con][value="Product Quality"]').checked = true;
+  $('needSort').checked = t.sort; $('needSort').dispatchEvent(new Event('change'));
   $('defects').innerHTML = '';
   t.defects.forEach(([d, lot, qty]) => {
     addRow(); const r = $('defects').lastElementChild;
     r.querySelector('.d').value = d; r.querySelector('.lot').value = lot; r.querySelector('.qty').value = qty;
   });
   renumber(); photos = [DEMO_PHOTO]; drawPhotos();
+}
+// Same example for the later steps: matched by customer/supplier name, else by source.
+const exampleOf = a => EXAMPLES.find(x => x.customer === a.customer) || EXAMPLES.find(x => x.src === a.source) || EXAMPLES[0];
+function fillPicTest() {
+  const t = exampleOf(load().find(x => x.pncr === openPncr) || {}), day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const rows = (id, cols, list) => { $(id).innerHTML = list.map(([action, who, st]) => editRow(cols, { action, who, date: day(st === 'Closed' ? 0 : 7), status: st || 'Open' })).join(''); };
+  rows('c5', V5, t.c5); rows('c7', V7, t.c7); rows('c8', V8, t.c8); numberRows();
+  $('whyWhat').value = t.what; $('whyWhatA').value = '';
+  [0, 1, 2, 3, 4].forEach(i => { $('whyQ' + i).value = t.why[i]?.[0] || ''; $('whyA' + i).value = t.why[i]?.[1] || ''; });
+}
+function fillQaTest() {
+  const t = exampleOf(load().find(x => x.pncr === openPncr) || {});
+  document.querySelector('input[name=eff][value=Yes]').checked = true; $('effEvidence').value = t.evidence;
 }
 $('testBtn').onclick = () => { resetForm(); fillTest(); };
 
@@ -1952,7 +2021,7 @@ const V7 = [{ k: 'action', label: 'Corrective Action' }, { k: 'who', label: 'PIC
 const V8 = [{ k: 'action', label: 'Preventive Action' }, { k: 'who', label: 'PIC' }, { k: 'date', type: 'date', label: 'Target Date' }, ST];
 function picFormV3(a) {
   const w = a.why || {}, q = (w.w || []);
-  return `<h3>5. Immediate Containment / Correction</h3><p style="font-size:12px;opacity:.75">e.g. product traceability, stop production, on-hold stock, customer/supplier notification, sorting 100%</p>${editTable('c5', V5, a.containment || [])}
+  return `<p><button type="button" data-do="fillPic">Fill test data</button></p><h3>5. Immediate Containment / Correction</h3><p style="font-size:12px;opacity:.75">e.g. product traceability, stop production, on-hold stock, customer/supplier notification, sorting 100%</p>${editTable('c5', V5, a.containment || [])}
     <h3>6. Root Cause Analysis (5 Whys)</h3><div class="grid"><label>WHAT? – problem (on the line)<input id="whyWhat" value="${esc(w.what ?? a.defects.map(d => d.defect).join(', '))}"></label><label>WHAT? – details (• line below)<input id="whyWhatA" value="${esc(w.whatA)}"></label>
     ${[0, 1, 2, 3, 4].map(i => `<label>Why #${i + 1} (on the line)<input id="whyQ${i}" value="${esc(q[i]?.q)}"></label><label>Why #${i + 1} – details (• line below)<input id="whyA${i}" value="${esc(q[i]?.a)}"></label>`).join('')}</div>
     <h3>7. Corrective Action</h3>${editTable('c7', V7, a.actions || [])}
@@ -1960,7 +2029,7 @@ function picFormV3(a) {
 }
 function qaFormV3(a) {
   const v = a.verify || {};
-  return `<section><h2>9. Verification (Follow-up Effectiveness)</h2><div class="grid">
+  return `<section><h2>9. Verification (Follow-up Effectiveness)</h2><p><button type="button" data-do="fillQa">Fill test data</button></p><div class="grid">
     <fieldset class="v3" style="grid-column:1/-1"><legend class="req">Effectiveness</legend><label><input type="radio" name="eff" value="Yes"${v.eff === 'Yes' ? ' checked' : ''}> Yes, closed</label>
       <label><input type="radio" name="eff" value="No"${v.eff === 'No' ? ' checked' : ''}> No – open new PNCR: <input id="effNew" style="width:150px" value="${esc(v.newPncr)}"></label></fieldset>
     <label style="grid-column:1/-1">Objective Evidence(s)<textarea id="effEvidence" rows="3">${esc(v.evidence)}</textarea></label>
@@ -2038,7 +2107,7 @@ $('action').addEventListener('click', e => {
   if (t.dataset.add) { const tb = $(t.dataset.add); tb.insertAdjacentHTML('beforeend', editRow(JSON.parse(tb.dataset.cols), {})); return numberRows(); }
   if (t.classList.contains('pdel')) { const box = t.closest('.thumbs'), list = JSON.parse(box.dataset.v); list.splice(+t.dataset.i, 1); return setThumbs(box, list); }
   if (t.classList.contains('del')) { const tb = t.closest('tbody'); if (tb.rows.length > 1 || tb.id === 'sb') t.closest('tr').remove(); return numberRows(); }
-  if (t.dataset.do) t.dataset.do === 'sort' ? saveSort() : t.dataset.do === 'extClose' ? extClose() : act(t.dataset.do);
+  if (t.dataset.do) t.dataset.do === 'fillPic' ? fillPicTest() : t.dataset.do === 'fillQa' ? fillQaTest() : t.dataset.do === 'sort' ? saveSort() : t.dataset.do === 'extClose' ? extClose() : act(t.dataset.do);
 });
 $('action').addEventListener('change', async e => {
   if (!('photo' in e.target.dataset)) return;
