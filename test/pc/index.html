@@ -562,8 +562,16 @@
   /* ---------- Overview page ---------- */
   #pcView { display:flex; flex-direction:column; gap:18px; }
   /* Overview hero: same design as the phone Home (tools/mobile.js .mhero), laid out wide */
-  .phero { display:grid; grid-template-columns:minmax(0,1fr) 300px 64px 290px; gap:18px; align-items:stretch; }
-  .phero .ptxt { display:flex; flex-direction:column; justify-content:center; min-width:0; }
+  .phero { display:grid; grid-template-columns:minmax(0,1fr) 330px 64px 290px; gap:18px; align-items:stretch; }
+  .phero .ptxt { display:flex; flex-direction:column; justify-content:center; min-width:0; position:relative; }
+  .phero .ptxt > :not(.morb) { position:relative; z-index:1; }
+  .pweek h3 { font-size:15px; display:flex; justify-content:space-between; align-items:center; } .pweek h3 small { font-size:11.5px; color:#8d9cc6; font-weight:500; }
+  .pweek .mweek { display:flex; align-items:flex-end; gap:8px; height:70px; margin:12px 0 6px; }
+  .pweek .mweek div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; height:100%; font-size:10.5px; color:#8d9cc6; }
+  .pweek .mweek i { width:100%; max-width:22px; border-radius:6px 6px 3px 3px; background:linear-gradient(180deg, #22d3ee, #8b5cf6); box-shadow:0 0 8px rgba(34,211,238,.45); }
+  .pweek .mweek b { font-size:11px; color:#e8eeff; font-weight:600; }
+  .pweek .kv { display:flex; justify-content:space-between; gap:10px; padding:9px 0 0; margin-top:8px; border-top:1px solid rgba(125,160,255,.15); font-size:13px; color:#b8c4ea; }
+  .pweek .kv b { color:#fff; font-weight:600; text-align:right; max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pweek .kv b.warn { color:#fb923c; }
   .phero .mtag { font-size:12px; letter-spacing:3px; color:#8d9cc6; text-transform:uppercase; }
   .phero .hi { font-size:22px; color:#d6defa; margin-top:12px; }
   .phero .nm { font:500 56px/1.05 'Playfair Display', Georgia, serif; color:#fff; margin:2px 0 10px; text-shadow:0 0 18px rgba(139,92,246,.5); }
@@ -575,7 +583,7 @@
   .mprog { display:flex; align-items:center; gap:12px; font-size:13px; color:#8d9cc6; }
   .mprog div { flex:1; height:7px; border-radius:9px; background:rgba(255,255,255,.1); overflow:hidden; } .mprog i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg, #22d3ee, #8b5cf6); box-shadow:0 0 10px #22d3ee; }
   .mico { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; border:1.5px solid #22d3ee; color:#22d3ee; box-shadow:0 0 8px rgba(34,211,238,.5); font-size:13px; flex:none; }
-  .morb { position:relative; width:300px; height:300px; align-self:center; pointer-events:none; }
+  .morb { position:absolute; left:190px; top:50%; width:300px; height:300px; margin-top:-175px; pointer-events:none; z-index:0; }
   .morb .core { position:absolute; inset:50px; border-radius:50%;
     background:radial-gradient(circle at 38% 32%, rgba(255,255,255,.95) 0 3%, rgba(125,211,252,.85) 10%, rgba(99,102,241,.7) 38%, rgba(76,29,149,.55) 62%, rgba(4,9,32,0) 72%);
     box-shadow:0 0 50px rgba(99,102,241,.7), 0 0 90px rgba(34,211,238,.35); animation:mpulse 4s ease-in-out infinite; }
@@ -589,7 +597,7 @@
   .pctl { display:flex; flex-direction:column; gap:10px; justify-content:center; }
   .pctl h3 { font-size:15px; } .pctl select, .pctl .pghost { width:100% !important; }
   .pctl .live { color:var(--pmut); font-size:12.5px; } .pctl .live i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#34d399; margin-right:6px; box-shadow:0 0 8px #34d399; }
-  @media (max-width:1250px) { .phero { grid-template-columns:minmax(0,1fr) 220px 64px; } .phero .pctl { grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; align-items:center; } .pctl select, .pctl .pghost { width:auto !important; } .morb { width:220px; height:220px; } .morb .core { inset:36px; } }
+  @media (max-width:1250px) { .phero { grid-template-columns:minmax(0,1fr) 300px 64px; } .phero .pctl { grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; align-items:center; } .pctl select, .pctl .pghost { width:auto !important; } }
   @media (prefers-reduced-motion: reduce) { .morb .core, .morb .spin, .morb .spin2 { animation:none !important; } }
   .pghost { border-radius:999px !important; padding:10px 18px !important; background:rgba(255,255,255,.05) !important; border:1px solid var(--pedge) !important; color:var(--ptxt) !important; }
   .pcard { background:rgba(22,34,82,.42); border:1px solid rgba(125,160,255,.2); border-radius:20px; padding:18px 20px; min-width:0; position:relative;
@@ -822,7 +830,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z25 · TEST · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z26 · TEST · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -2447,16 +2455,20 @@ function drawPc() {
   const kpi = (t, icon, v, chip, cls, pct) => '<div class="pcard pkpi"><small>' + t + '<span>' + icon + '</span></small><b>' + v + (chip ? ' <span class="chip ' + cls + '">' + chip + '</span>' : '') + '</b><div class="pbar"><i style="width:' + Math.min(100, Math.max(2, pct)) + '%"></i></div></div>';
   const sorted = [...open].sort((x, y) => pc.sort === 'Oldest' ? (x.issueDate < y.issueDate ? -1 : 1) : pc.sort === 'Most late' ? workDays(y.issueDate) - workDays(x.issueDate) : (x.issueDate < y.issueDate ? 1 : -1)).slice(0, 6);
   const closedM = closed.filter(a => a.closeDate.startsWith(thisM)), target = closedM.length + open.length;
+  const wk = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = new Date(now); d.setDate(d.getDate() - i); const k = d.toLocaleDateString('en-CA'); // local YYYY-MM-DD
+    return { k: d.toLocaleDateString('en-GB', { weekday: 'short' }), n: all.filter(a => a.issueDate.startsWith(k)).length }; }), wMax = Math.max(1, ...wk.map(d => d.n));
+  const grp = l => Object.entries(l.reduce((m, a) => { const g = a.defectGroup || a.defects?.[0]?.defect; if (g) m[g] = (m[g] || 0) + 1; return m; }, {})).sort((x, y) => y[1] - x[1])[0];
+  const topM = grp(all.filter(a => a.issueDate.startsWith(thisM))), topY = grp(all.filter(a => a.issueDate.startsWith(yr)));
+  const oldest = [...open].sort((x, y) => x.issueDate < y.issueDate ? -1 : 1)[0];
   const M_COL = { CA: '#f97316', PM: '#a78bfa', SM: '#38bdf8', QA: '#34d399' }, h = new Date().getHours();
-  $('pcView').innerHTML = '<div class="phero"><div class="ptxt"><div class="mtag">Issue · Act · Verify · Close</div>'
+  $('pcView').innerHTML = '<div class="phero"><div class="ptxt">' + '<div class="morb" aria-hidden="true"><div class="core"></div><svg viewBox="0 0 200 200"><g class="spin" fill="none" stroke-linecap="round">' + '<ellipse cx="100" cy="100" rx="96" ry="30" stroke="rgba(34,211,238,.55)" stroke-width="1.2" transform="rotate(-18 100 100)"/><ellipse cx="100" cy="100" rx="92" ry="22" stroke="rgba(167,139,250,.5)" stroke-width="1" transform="rotate(24 100 100)"/>' + '<circle cx="12" cy="84" r="2.5" fill="#67e8f9"/><circle cx="186" cy="120" r="2" fill="#c4b5fd"/></g><g class="spin2" fill="#e0f2fe">' + [[60, 30], [150, 40], [170, 160], [40, 150], [100, 10], [25, 60], [180, 80], [120, 190]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1.3" opacity=".8"/>').join('') + '</g><g stroke="rgba(186,230,253,.35)" stroke-width=".7" fill="none"><path d="M70 78L100 62L128 82L120 118L86 124L70 78L100 100L128 82M100 100L120 118M100 100L86 124"/></g></svg></div>' + '<div class="mtag">Issue · Act · Verify · Close</div>'
     + '<div class="hi">' + (h < 12 ? 'Good Morning,' : h < 18 ? 'Good Afternoon,' : 'Good Evening,') + '</div><div class="nm">' + esc(userName().split(' ')[0] || 'there') + ' <span>✦</span></div>'
     + '<div class="qt">"Every alert closed on time keeps our customers safe."</div>'
     + '<div class="pcard mfocus"><h3><span class="mico">◎</span>This Month\'s Focus</h3><small>Close every open Quality Alert</small><div class="mprog"><div><i style="width:' + (target ? closedM.length / target * 100 : 100) + '%"></i></div>' + closedM.length + ' / ' + target + '</div></div></div>'
-    + '<div class="morb" aria-hidden="true"><div class="core"></div><svg viewBox="0 0 200 200"><g class="spin" fill="none" stroke-linecap="round">'
-    + '<ellipse cx="100" cy="100" rx="96" ry="30" stroke="rgba(34,211,238,.55)" stroke-width="1.2" transform="rotate(-18 100 100)"/><ellipse cx="100" cy="100" rx="92" ry="22" stroke="rgba(167,139,250,.5)" stroke-width="1" transform="rotate(24 100 100)"/>'
-    + '<circle cx="12" cy="84" r="2.5" fill="#67e8f9"/><circle cx="186" cy="120" r="2" fill="#c4b5fd"/></g><g class="spin2" fill="#e0f2fe">'
-    + [[60, 30], [150, 40], [170, 160], [40, 150], [100, 10], [25, 60], [180, 80], [120, 190]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1.3" opacity=".8"/>').join('')
-    + '</g><g stroke="rgba(186,230,253,.35)" stroke-width=".7" fill="none"><path d="M70 78L100 62L128 82L120 118L86 124L70 78L100 100L128 82M100 100L120 118M100 100L86 124"/></g></svg></div>'
+    + '<div class="pcard pweek"><h3>This Week<small>alerts issued, last 7 days</small></h3><div class="mweek">' + wk.map(d => '<div><b>' + (d.n || '') + '</b><i style="height:' + Math.max(3, d.n / wMax * 52) + 'px"></i>' + d.k + '</div>').join('') + '</div>'
+    + '<div class="kv"><span>Top defect (' + (topM ? 'month' : 'year') + ')</span><b title="' + esc((topM || topY || ['–'])[0]) + '">' + esc((topM || topY || ['–'])[0]) + (topM || topY ? ' · ' + (topM || topY)[1] : '') + '</b></div>'
+    + '<div class="kv"><span>Oldest open</span><b class="' + (oldest && workDays(oldest.issueDate) > 5 ? 'warn' : '') + '">' + (oldest ? esc(oldest.pncr) + ' · ' + workDays(oldest.issueDate) + 'd' : 'none') + '</b></div>'
+    + '<div class="kv"><span>Returned to PIC</span><b>' + open.filter(a => stageOf(a) === 'RT').length + '</b></div></div>'
     + '<div class="mside">' + ['CA', 'PM', 'SM', 'QA'].map(k => { const n = open.filter(a => stageOf(a) === k || (k === 'CA' && stageOf(a) === 'RT')).length;
       return '<button type="button" class="' + (n ? 'on' : '') + '" data-stage="' + k + '" title="' + esc(STAGE[k][0]) + '"><b style="color:' + M_COL[k] + '">' + n + '</b>' + k + '</button>'; }).join('') + '</div>'
     + '<div class="pcard pctl"><h3>Filter</h3><span class="live"><i></i>Live · updates every 5 s</span>'
