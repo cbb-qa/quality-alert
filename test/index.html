@@ -30,7 +30,7 @@
   /* Browser autofill paints filled boxes light blue; keep the app colours. */ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { transition: background-color 600000s 0s, color 600000s 0s; }
   fieldset.v3 input[type=radio], fieldset.v3 input[type=checkbox] { width:18px !important; min-width:18px; height:18px; flex:none; margin:0; padding:0 !important; } fieldset.v3 label { white-space:nowrap; flex:0 0 auto; min-width:0 !important; width:auto !important; } fieldset.v3 label input:not([type]) { width:120px !important; flex:none; }
   label { display:flex; flex-direction:column; gap:4px; font-weight:600; font-size:12px; text-transform:uppercase; color:#445; }
-  input, select, textarea { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  input, select, textarea { font:inherit; font-size:14px; text-transform:none; letter-spacing:normal; padding:7px 9px; border:1px solid var(--line); border-radius:4px; background:#fff; }
   input:focus, select:focus { outline:2px solid #9cc3ea; border-color:var(--blue); }
   input[readonly] { background:#eef2f6; font-weight:700; color:var(--blue); }
   .req::after { content:"\00a0*"; color:var(--red); }
@@ -775,7 +775,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z12 · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z13 · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
