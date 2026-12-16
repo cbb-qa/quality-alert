@@ -774,7 +774,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z15 · TEST · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z16 · TEST · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -1042,6 +1042,14 @@ function fillPicTest() {
   rows('c5', V5, t.c5); rows('c7', V7, t.c7); rows('c8', V8, t.c8); numberRows();
   $('whyWhat').value = t.what; $('whyWhatA').value = '';
   [0, 1, 2, 3, 4].forEach(i => { $('whyQ' + i).value = t.why[i]?.[0] || ''; $('whyA' + i).value = t.why[i]?.[1] || ''; }); relabelWhys();
+}
+// Sample FM-010 (delamination sorting) from the QA Manager's test run.
+function fillSortTest() {
+  const now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4), dt = m => new Date(now - m * 6e4).toISOString().slice(0, 16), lot = +$('soLot').value || 3360;
+  $('sa').innerHTML = editRow(SA, { dt: dt(30), pax: 5, qty: lot, defect: 'Delamination', reject: 5, rework: 0, qc: 5, ng: 0 });
+  $('sb').innerHTML = editRow(SB, { dt: dt(0), pax: 1, qty: 5, action: 'Regluing the delaminated glue joints area', reject: 0, qc: 5, ng: 0 });
+  numberRows(); document.querySelectorAll('#sa tr, #sb tr').forEach(sortCalc);
+  [['soPrep', 'Parthiban'], ['soVer', 'Ummi'], ['soAppP', 'Shahrul'], ['soAppQ', 'Elaine'], ['soRem', 'None']].forEach(([id, v]) => $(id).value = v);
 }
 function fillQaTest() {
   const t = exampleOf(load().find(x => x.pncr === openPncr) || {});
@@ -1983,7 +1991,7 @@ function sortTotals(so) {
 function sortForm(a) {
   const so = a.sort || {}, lot = Math.max(0, ...a.defects.map(d => +d.lotSize || 0));
   const inp = (id, label, v) => `<label>${label}<input id="${id}" value="${esc(v ?? '')}"></label>`;
-  return `<section><h2>Sorting &amp; Rework Report <small>(CBB-QAC-FM-010 · QA Supervisor, in parallel with the corrective action)</small></h2><div class="grid">
+  return `<section><h2>Sorting &amp; Rework Report <small>(CBB-QAC-FM-010 · QA Supervisor, in parallel with the corrective action)</small></h2><p><button type="button" data-do="fillSort">Fill test data</button></p><div class="grid">
     ${inp('soReason', 'Reason', so.reason ?? a.defects.map(d => d.defect).join(', '))}${inp('soPart', 'Part Name / Part No.', so.part ?? a.model)}
     ${inp('soRef', 'Others Doc. Ref.', so.docRef)}${inp('soLot', 'Lot Qty', so.lotQty ?? (lot || ''))}</div>
     <h3>A. Sorting Details</h3>${editTable('sa', SA, so.rows || [])}
@@ -2122,7 +2130,7 @@ $('action').addEventListener('click', e => {
   if (t.dataset.add) { const tb = $(t.dataset.add); tb.insertAdjacentHTML('beforeend', editRow(JSON.parse(tb.dataset.cols), {})); return numberRows(); }
   if (t.classList.contains('pdel')) { const box = t.closest('.thumbs'), list = JSON.parse(box.dataset.v); list.splice(+t.dataset.i, 1); return setThumbs(box, list); }
   if (t.classList.contains('del')) { const tb = t.closest('tbody'); if (tb.rows.length > 1 || tb.id === 'sb') t.closest('tr').remove(); return numberRows(); }
-  if (t.dataset.do) t.dataset.do === 'fillPic' ? fillPicTest() : t.dataset.do === 'fillQa' ? fillQaTest() : t.dataset.do === 'sort' ? saveSort() : t.dataset.do === 'extClose' ? extClose() : act(t.dataset.do);
+  if (t.dataset.do) t.dataset.do === 'fillPic' ? fillPicTest() : t.dataset.do === 'fillSort' ? fillSortTest() : t.dataset.do === 'fillQa' ? fillQaTest() : t.dataset.do === 'sort' ? saveSort() : t.dataset.do === 'extClose' ? extClose() : act(t.dataset.do);
 });
 $('action').addEventListener('change', async e => {
   if (!('photo' in e.target.dataset)) return;
