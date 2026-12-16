@@ -669,7 +669,7 @@
     <section>
       <div class="grid"><label>Year<select id="mYear"></select></label><label>Company<select id="mCo"></select></label><label>Category<select id="mCat"></select></label></div>
       <div id="mSum" style="margin-top:10px;font-size:13px"></div>
-      <p class="actions"><button type="button" class="primary" id="mPrint">📄 Preview PDF</button></p>
+      <p class="actions"><button type="button" class="hidden" id="mHideVoid">🗑 Remove deleted alerts from list</button><button type="button" class="primary" id="mPrint">📄 Preview PDF</button></p>
     </section>
   </div>
   <div id="mView" class="hidden"></div>
@@ -782,7 +782,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z33 · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z34 · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -842,10 +842,11 @@ async function sb(query, opts = {}) {
 let lastChange = '';          // newest updated_at seen (server clock, trigger pncr_touch)
 let drafts = [];                 // unsent drafts (status DRAFT, number given only when sent)
 let voids = [];                  // alerts deleted by the Admin (status VOID): only the master list shows them
+let hiddenVoids = [];            // deleted alerts the Admin removed from the master list (data.hidden): shown nowhere, numbers still count as used
 async function refresh() {
   const rows = await sb('?select=data,status,updated_at&order=created_at.asc');
   lastChange = rows.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), lastChange);
-  alerts = rows.filter(r => r.status !== 'DRAFT' && r.status !== 'VOID').map(r => r.data); voids = rows.filter(r => r.status === 'VOID').map(r => r.data); drafts = rows.filter(r => r.status === 'DRAFT').map(r => r.data);
+  alerts = rows.filter(r => r.status !== 'DRAFT' && r.status !== 'VOID').map(r => r.data); voids = rows.filter(r => r.status === 'VOID' && !r.data.hidden).map(r => r.data); hiddenVoids = rows.filter(r => r.status === 'VOID' && r.data.hidden).map(r => r.data); drafts = rows.filter(r => r.status === 'DRAFT').map(r => r.data);
 }
 // Asks Supabase function pncr-notify to email this step (test stage: always to the tester's inbox).
 async function notify(pncr, kind) {
@@ -1565,7 +1566,7 @@ function masterData() {
   const list = [...load(), ...voids].filter(a => (y === 'All' || a.issueDate.startsWith(y)) && (co === 'All' || coOf(a) === co) && (cat === 'All' || catOf(a) === cat)).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1);
   // Numbers run per company per month for old records, and across the group for alerts made in this app.
   const groups = {};
-  list.forEach(a => { const x = numOf(a.pncr); if (!x || (!a.legacy && co !== 'All')) return; /* app numbers run across the group: gaps only make sense for All companies */ const k = `${a.legacy ? coOf(a) : 'APP'}|${x.pre}-${x.ym}`; (groups[k] = groups[k] || new Set()).add(x.n); });
+  [...list, ...hiddenVoids.filter(a => (y === 'All' || a.issueDate.startsWith(y)) && (co === 'All' || coOf(a) === co) && (cat === 'All' || catOf(a) === cat))].forEach(a => { const x = numOf(a.pncr); if (!x || (!a.legacy && co !== 'All')) return; /* app numbers run across the group: gaps only make sense for All companies */ const k = `${a.legacy ? coOf(a) : 'APP'}|${x.pre}-${x.ym}`; (groups[k] = groups[k] || new Set()).add(x.n); });
   const missing = Object.entries(groups).flatMap(([k, set]) => { const [c, base] = k.split('|'), out = [];
     for (let i = 1; i < Math.max(...set); i++) if (!set.has(i)) out.push(`${base}-${String(i).padStart(2, '0')}${c !== 'APP' && c !== 'PPJB' ? ` (${c})` : ''}`); return out; });
   const late = list.filter(a => aging(a) > 5);
@@ -1578,6 +1579,7 @@ function drawMaster() {
   $('mSum').innerHTML = missing.length
     ? `<b style="color:var(--red)">⚠ ${missing.length} skipped number(s):</b> ${missing.map(esc).join(', ')}`
     : '<b style="color:#1b7a3d">✓ No skipped numbers.</b>';
+  $('mHideVoid').classList.toggle('hidden', !isAdmin() || !voids.length);
 }
 async function master() {
   openPncr = null; $('msg').className = 'msg'; show('masterView');
@@ -1591,6 +1593,13 @@ async function master() {
   drawMaster();
 }
 $('mYear').onchange = $('mCo').onchange = $('mCat').onchange = drawMaster;
+// Admin: take all deleted (VOID) alerts off the master list and its PDF. Rows stay in the database (data.hidden), so numbers are not reported as skipped.
+$('mHideVoid').onclick = () => busy($('mHideVoid'), async () => {
+  if (!isAdmin() || !voids.length || !confirm(`Remove ${voids.length} deleted alert(s) from the Master List and its PDF? They are kept in the database but no longer shown.`)) return;
+  try { for (const a of voids) await sb(`?pncr=eq.${encodeURIComponent(a.pncr)}&status=eq.VOID`, { method: 'PATCH', body: JSON.stringify({ data: { ...a, hidden: true, hiddenBy: userName(), hiddenAt: new Date().toISOString() } }) }); }
+  catch (err) { return showMsg(err.message, false); }
+  await master(); showMsg('Deleted alerts removed from the Master List.', true);
+});
 $('goMaster').onclick = master; $('masterTab').onclick = master; $('alertsTab').onclick = () => route(true); $('issueTab').onclick = issueForm;
 // Master list PDF: shown inside the app as A4 landscape pages (no pop-up window, no print dialog, so phones do not hang).
 // The PDF is made page by page, so phones stay within their canvas size limit.
