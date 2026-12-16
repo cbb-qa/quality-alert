@@ -716,21 +716,22 @@
         <label class="req">Dept<input id="dept" list="deptList" required></label>
         <label class="req">Shift<select id="shift" required><option>Day</option><option>Night</option></select></label>
         <label>S.O. No<input id="soNo"></label>
-        <label class="req">Customer<input id="customer" required></label>
-        <label>Model<input id="model"></label>
+        <label class="req"><span id="custLbl">Customer</span><input id="customer" required></label>
+        <label>Part Name<input id="model"></label>
         <label>Batch No.<input id="batchNo" autocomplete="off"></label>
         <label>DO No.<input id="doNo" autocomplete="off"></label>
         <label>PO No.<input id="poNo" autocomplete="off"></label>
         <label class="req" id="supplierBox" style="display:none">Supplier email <small>the PDF is emailed to the supplier</small><input id="supplierEmail" type="email" list="mailList"></label>
         <label class="req">PIC email <small>corrective action</small><input id="picEmail" type="email" list="mailList" required></label>
+        <label id="needSortBox" style="flex-direction:row;align-items:center;gap:8px;text-transform:none;font-size:14px"><input type="checkbox" id="needSort" checked style="width:auto"> Sorting &amp; Rework report needed (FM-010)</label>
         <label class="req">QA Supervisor email <small>sorting report</small><input id="supEmail" type="email" list="mailList" required></label>
-        <label class="req">Defect Group<select id="defectGroup" required><option value="">– Select –</option></select></label>
-        <label class="req">Internal / External<select id="extInt" required><option value="">– Select –</option><option>INTERNAL</option><option>EXTERNAL</option></select></label>
-        <label>Cost (RM) <small>internal, not printed</small><input id="cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
-        <label>Weight (kg) <small>internal, not printed</small><input id="weight" type="number" min="0" step="0.01" inputmode="decimal"></label>
-        <label>Stop Production (Y/N)<select id="stopProd"><option value="">–</option><option>Y</option><option>N</option></select></label>
-        <label>Stop Shipment (Y/N)<select id="stopShip"><option value="">–</option><option>Y</option><option>N</option></select></label>
-        <label>Release for Shipment (Y/N)<select id="release"><option value="">–</option><option>Y</option><option>N</option></select></label>
+        <label class="hidden">Defect Group<select id="defectGroup"><option value="">– Select –</option></select></label>
+        <label class="hidden">Internal / External<select id="extInt"><option value="">– Select –</option><option>INTERNAL</option><option>EXTERNAL</option></select></label>
+        <label class="hidden">Cost (RM) <small>internal, not printed</small><input id="cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="hidden">Weight (kg) <small>internal, not printed</small><input id="weight" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="hidden">Stop Production (Y/N)<select id="stopProd"><option value="">–</option><option>Y</option><option>N</option></select></label>
+        <label class="hidden">Stop Shipment (Y/N)<select id="stopShip"><option value="">–</option><option>Y</option><option>N</option></select></label>
+        <label class="hidden">Release for Shipment (Y/N)<select id="release"><option value="">–</option><option>Y</option><option>N</option></select></label>
       </div>
       <label style="display:block;margin-top:12px">Detail Description <small>(date detected, production line, machine, shift, etc.)</small><textarea id="detailTxt" rows="3" style="width:100%;box-sizing:border-box"></textarea></label>
       <datalist id="mailList"></datalist>
@@ -767,7 +768,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z5 · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z7 · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -1014,7 +1015,7 @@ const delDraft = id => sb(`?pncr=eq.${id}`, { method: 'DELETE' });
 
 $('form').onsubmit = async e => {
   e.preventDefault(); $('formMsg').className = 'msg';
-  const ext = srcVal() === 'Supplier', missing = ['issueDate', 'to', 'issueBy', 'dept', 'customer', ...(ext ? ['supplierEmail'] : ['picEmail', 'supEmail'])].filter(id => !$(id).value.trim());
+  const ext = srcVal() === 'Supplier', sortOn = $('needSort').checked, missing = ['issueDate', 'to', 'issueBy', 'dept', 'customer', ...(ext ? ['supplierEmail'] : ['picEmail']), ...(sortOn ? ['supEmail'] : [])].filter(id => !$(id).value.trim());
   const defects = [...$('defects').rows].map(r => ({
     defect: r.querySelector('.d').value.trim(), lotSize: +r.querySelector('.lot').value || 0, defectQty: +r.querySelector('.qty').value || 0,
   })).filter(d => d.defect);
@@ -1041,7 +1042,7 @@ $('form').onsubmit = async e => {
     dept: $('dept').value.trim(), shift: $('shift').value, soNo: $('soNo').value.trim(), customer: $('customer').value.trim(),
     model: $('model').value.trim(), stopProduction: $('stopProd').value, stopShipment: $('stopShip').value,
     releaseForShipment: $('release').value, defects, photos, status: ext ? 'EXT' : 'PIC', createdAt: new Date().toISOString(),
-    ...readV3(), sort: ext ? null : { status: 'OPEN' }, // FM-010 sorting report runs in parallel with the corrective action (QA Supervisor)
+    ...readV3(), sort: sortOn ? { status: 'OPEN' } : null, supEmail: sortOn ? $('supEmail').value.trim() : '', // FM-010 sorting report runs in parallel with the corrective action (QA Supervisor)
     history: [{ step: ext ? 'Issued to supplier (SCAR)' : 'Issued', by: $('issueBy').value.trim(), at: new Date().toISOString() }],
   };
   const btn = e.submitter; if (btn) btn.disabled = true;
@@ -1054,9 +1055,9 @@ $('form').onsubmit = async e => {
   if (draftId) await delDraft(draftId).catch(() => {}); // sent, so the draft is no longer needed
   await refresh(); resetForm(); show('sentView');
   rememberMails(rec.picEmail, rec.supEmail, rec.supplierEmail);
-  if (ext) { await route(); openAlert(rec.pncr); return showMsg(`${rec.pncr} saved. Tap "Email / Share PDF" to send it to the supplier (${rec.supplierEmail}).`, true); }
-  $('sentNo').textContent = rec.pncr; $('sentTo').textContent = `Sent to ${rec.to} (PIC) and the QA Supervisor (sorting) · ${rec.customer}`;
-  showMsg(`Quality Alert ${rec.pncr} issued: corrective action to ${rec.to} (PIC), sorting report to the QA Supervisor.` + await notify(rec.pncr) + await notify(rec.pncr, 'sort'), true);
+  if (ext) { const sn = rec.sort ? await notify(rec.pncr, 'sort') : ''; await route(true); openAlert(rec.pncr); return showMsg(`${rec.pncr} saved. Tap "Email / Share PDF" to send it to the supplier (${rec.supplierEmail}).` + sn, true); }
+  $('sentNo').textContent = rec.pncr; $('sentTo').textContent = `Sent to ${rec.to} (PIC)${rec.sort ? ' and the QA Supervisor (sorting)' : ''} · ${rec.customer}`;
+  showMsg(`Quality Alert ${rec.pncr} issued: corrective action to ${rec.to} (PIC)${rec.sort ? ', sorting report to the QA Supervisor' : ''}.` + await notify(rec.pncr) + (rec.sort ? await notify(rec.pncr, 'sort') : ''), true);
 };
 
 // ---- V03 boxes 1-3 and extra box 4 fields
@@ -1078,11 +1079,12 @@ function fillV3(d) {
 // Supplier (SCAR): no routing, so the PIC / QA Supervisor emails give way to the supplier email.
 function srcChanged() {
   const ext = srcVal() === 'Supplier';
-  $('supplierBox').style.display = ext ? '' : 'none'; $('picEmail').closest('label').style.display = $('supEmail').closest('label').style.display = ext ? 'none' : '';
+  $('supplierBox').style.display = ext ? '' : 'none'; $('custLbl').textContent = ext ? 'Supplier' : 'Customer'; $('picEmail').closest('label').style.display = ext ? 'none' : ''; $('supEmail').closest('label').style.display = $('needSort').checked ? '' : 'none';
   document.querySelector('#form button[type=submit]').textContent = ext ? 'Issue to Supplier (SCAR)' : 'Issue Quality Alert';
   refreshPncr();
 }
 document.querySelectorAll('input[name=src]').forEach(i => i.addEventListener('change', srcChanged));
+$('needSort').addEventListener('change', () => { $('supEmail').closest('label').style.display = $('needSort').checked ? '' : 'none'; });
 // Emails typed before are offered again (this device only).
 function rememberMails(...list) {
   const old = JSON.parse(localStorage.getItem('qa-mails') || '[]');
@@ -1834,7 +1836,7 @@ function detailHtml(a) {
   let h = `<div class="hero"><small>${esc(a.customer)} · ${esc(a.dept)}</small><b>${esc(a.pncr)}</b><span class="${a.status === 'CLOSED' ? 'done' : ''}">${STEP[a.status]}</span>${a.scan ? ' <span>📄 Signed form scanned – PDF gives the scan</span>' : ''}</div>
     <section><h2>Issue Details</h2><div class="ro">
     ${f('Subsidiary', a.subsidiaries.map(x => { const c = companyOf(x); return c ? `${c.name} (${c.no})` : x; }).join(', '))}${f('Issue Date/Time', a.issueDate.replace('T', ' '))}${f('To', a.to)}${f('Issue By', a.issueBy)}
-    ${f('Dept', a.dept)}${f('Shift', a.shift)}${f('S.O. No', a.soNo)}${f('Customer', a.customer)}${f('Model', a.model)}
+    ${f('Dept', a.dept)}${f('Shift', a.shift)}${f('S.O. No', a.soNo)}${f(a.source === 'Supplier' ? 'Supplier' : 'Customer', a.customer)}${f('Part Name', a.model)}
     ${f('Stop Production', a.stopProduction)}${f('Stop Shipment', a.stopShipment)}${f('Release for Shipment', a.releaseForShipment)}
     ${f('Defect Group', a.defectGroup || a.legacy?.category)}${f('Internal / External', a.extInt || a.legacy?.extInt)}${f('Cost (RM, internal)', a.cost || a.legacy?.cost)}${f('Weight (kg, internal)', a.weight)}</div></section>
     <section><h2>A.) Quality Finding</h2>${table(['No.', 'Defects', 'Lot Size', 'Defect Qty', 'Defect %'],
@@ -1846,7 +1848,7 @@ function detailHtml(a) {
     if (a.why) h += `<section><h2>6. Root Cause Analysis</h2><p><b>WHAT?</b> ${esc(a.why.what)}${a.why.whatA ? '<br>• ' + esc(a.why.whatA) : ''}</p>${table(['No.', 'Why?', 'Because'], a.why.w.filter(x => x.q || x.a).map(x => [x.q, x.a]))}</section>`;
   }
   if (a.sort?.status === 'DONE') h += sortView(a.sort);
-  else if (a.sort?.status === 'OPEN' && NEXT[a.status]) h += `<section><h2>Sorting &amp; Rework Report (FM-010)</h2><p>⏳ Waiting for the QA Supervisor (form below).</p></section>`;
+  else if (a.sort?.status === 'OPEN' && (NEXT[a.status] || a.status === 'EXT')) h += `<section><h2>Sorting &amp; Rework Report (FM-010)</h2><p>⏳ Waiting for the QA Supervisor (form below).</p></section>`;
   if (a.rev === 'V03') {
     if (a.why) h += `<section><h2>7. Corrective Action</h2>${table(['No.', 'Action', 'PIC', 'Target Date', 'Status'], (a.actions || []).map(r => [r.action, r.who, r.date, r.status]))}<h2>8. Preventive Action</h2>${table(['No.', 'Action', 'PIC', 'Target Date', 'Status'], (a.preventive || []).map(r => [r.action, r.who, r.date, r.status]))}</section>`;
     if (a.verify) h += `<section><h2>9. Verification</h2><p>Effectiveness: <b>${a.verify.eff === 'Yes' ? 'Yes, closed' : 'No – new PNCR ' + esc(a.verify.newPncr)}</b> · ${esc(a.verify.date)} · Verified by ${esc(a.verify.by)}</p>${a.verify.evidence ? `<p>${esc(a.verify.evidence)}</p>` : ''}</section>`;
@@ -1979,6 +1981,7 @@ function extForm(a) {
 async function extClose() {
   try { await refresh(); } catch (err) { return showMsg(err.message, false); }
   const a = load().find(x => x.pncr === openPncr); if (!a || a.status !== 'EXT') return showMsg('This report was already closed. Refresh the list.', false);
+  if (a.sort?.status === 'OPEN') return showMsg('The Sorting & Rework Report (FM-010) is not submitted yet. Close after it is done.', false);
   const name = userName(); if (!name) return showMsg('Enter your name in the Name box at the top to sign.', false);
   const file = $('extReply').files[0], at = new Date().toISOString();
   if (file) { // same public bucket and random names as the scanned forms
@@ -2027,7 +2030,7 @@ function openAlert(pncr) {
       <button type="button" class="primary" data-do="close">Accept &amp; Close</button></div></section>`;
   }
   if (a.status === 'EXT') h = extForm(a);
-  if (a.sort?.status === 'OPEN' && NEXT[a.status]) h += sortForm(a); // parallel: QA Supervisor fills FM-010 whatever step the alert is at
+  if (a.sort?.status === 'OPEN' && (NEXT[a.status] || a.status === 'EXT')) h += sortForm(a); // parallel: QA Supervisor fills FM-010 whatever step the alert is at
   $('action').innerHTML = h; numberRows(); applyUser();
   $('histMoved')?.remove(); const hist = $('detail').querySelector('.hist')?.closest('section'); if (hist) { hist.id = 'histMoved'; $('action').after(hist); } // E.) History always last, after the step form (outside #action, which print hides)
 }
