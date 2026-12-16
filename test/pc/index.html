@@ -562,7 +562,7 @@
   /* ---------- Overview page ---------- */
   #pcView { display:flex; flex-direction:column; gap:18px; }
   /* Overview hero: same design as the phone Home (tools/mobile.js .mhero), laid out wide */
-  .phero { display:grid; grid-template-columns:minmax(0,1fr) 330px 64px 290px; gap:18px; align-items:stretch; }
+  .phero { display:grid; grid-template-columns:500px 64px minmax(0,1.15fr) minmax(0,1fr); gap:18px; align-items:stretch; } /* greeting+globe | stage bar | This Week | Filter */
   .phero .ptxt { display:flex; flex-direction:column; justify-content:center; min-width:0; position:relative; }
   .phero .ptxt > :not(.morb) { position:relative; z-index:1; }
   .pweek h3 { font-size:15px; display:flex; justify-content:space-between; align-items:center; } .pweek h3 small { font-size:11.5px; color:#8d9cc6; font-weight:500; }
@@ -597,7 +597,7 @@
   .pctl { display:flex; flex-direction:column; gap:10px; justify-content:center; }
   .pctl h3 { font-size:15px; } .pctl select, .pctl .pghost { width:100% !important; }
   .pctl .live { color:var(--pmut); font-size:12.5px; } .pctl .live i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#34d399; margin-right:6px; box-shadow:0 0 8px #34d399; }
-  @media (max-width:1250px) { .phero { grid-template-columns:minmax(0,1fr) 300px 64px; } .phero .pctl { grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; align-items:center; } .pctl select, .pctl .pghost { width:auto !important; } }
+  @media (max-width:1250px) { .phero { grid-template-columns:500px 64px minmax(0,1fr); } .phero .pctl { grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; align-items:center; } .pctl select, .pctl .pghost { width:auto !important; } }
   @media (prefers-reduced-motion: reduce) { .morb .core, .morb .spin, .morb .spin2 { animation:none !important; } }
   .pghost { border-radius:999px !important; padding:10px 18px !important; background:rgba(255,255,255,.05) !important; border:1px solid var(--pedge) !important; color:var(--ptxt) !important; }
   .pcard { background:rgba(22,34,82,.42); border:1px solid rgba(125,160,255,.2); border-radius:20px; padding:18px 20px; min-width:0; position:relative;
@@ -830,7 +830,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z26 · TEST · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z27 · TEST · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -2465,12 +2465,12 @@ function drawPc() {
     + '<div class="hi">' + (h < 12 ? 'Good Morning,' : h < 18 ? 'Good Afternoon,' : 'Good Evening,') + '</div><div class="nm">' + esc(userName().split(' ')[0] || 'there') + ' <span>✦</span></div>'
     + '<div class="qt">"Every alert closed on time keeps our customers safe."</div>'
     + '<div class="pcard mfocus"><h3><span class="mico">◎</span>This Month\'s Focus</h3><small>Close every open Quality Alert</small><div class="mprog"><div><i style="width:' + (target ? closedM.length / target * 100 : 100) + '%"></i></div>' + closedM.length + ' / ' + target + '</div></div></div>'
+    + '<div class="mside">' + ['CA', 'PM', 'SM', 'QA'].map(k => { const n = open.filter(a => stageOf(a) === k || (k === 'CA' && stageOf(a) === 'RT')).length;
+      return '<button type="button" class="' + (n ? 'on' : '') + '" data-stage="' + k + '" title="' + esc(STAGE[k][0]) + '"><b style="color:' + M_COL[k] + '">' + n + '</b>' + k + '</button>'; }).join('') + '</div>'
     + '<div class="pcard pweek"><h3>This Week<small>alerts issued, last 7 days</small></h3><div class="mweek">' + wk.map(d => '<div><b>' + (d.n || '') + '</b><i style="height:' + Math.max(3, d.n / wMax * 52) + 'px"></i>' + d.k + '</div>').join('') + '</div>'
     + '<div class="kv"><span>Top defect (' + (topM ? 'month' : 'year') + ')</span><b title="' + esc((topM || topY || ['–'])[0]) + '">' + esc((topM || topY || ['–'])[0]) + (topM || topY ? ' · ' + (topM || topY)[1] : '') + '</b></div>'
     + '<div class="kv"><span>Oldest open</span><b class="' + (oldest && workDays(oldest.issueDate) > 5 ? 'warn' : '') + '">' + (oldest ? esc(oldest.pncr) + ' · ' + workDays(oldest.issueDate) + 'd' : 'none') + '</b></div>'
     + '<div class="kv"><span>Returned to PIC</span><b>' + open.filter(a => stageOf(a) === 'RT').length + '</b></div></div>'
-    + '<div class="mside">' + ['CA', 'PM', 'SM', 'QA'].map(k => { const n = open.filter(a => stageOf(a) === k || (k === 'CA' && stageOf(a) === 'RT')).length;
-      return '<button type="button" class="' + (n ? 'on' : '') + '" data-stage="' + k + '" title="' + esc(STAGE[k][0]) + '"><b style="color:' + M_COL[k] + '">' + n + '</b>' + k + '</button>'; }).join('') + '</div>'
     + '<div class="pcard pctl"><h3>Filter</h3><span class="live"><i></i>Live · updates every 5 s</span>'
     + '<select id="pCo" aria-label="Company" style="width:auto"><option value="All">All companies</option>' + [...new Set(load().map(coOf))].sort().map(c => '<option value="' + esc(c) + '"' + (pc.co === c ? ' selected' : '') + '>' + esc(coName(c)) + '</option>').join('') + '</select>'
     + '<select id="pCat" aria-label="Category" style="width:auto"><option value="All">All categories</option>' + CATS.map(c => '<option value="' + c + '"' + (pc.cat === c ? ' selected' : '') + '>' + CAT_LBL[c] + '</option>').join('') + '</select>'
