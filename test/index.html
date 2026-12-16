@@ -661,7 +661,7 @@
   <div id="masterView" class="hidden">
     <div class="hero"><small>Master List</small><b id="mCount">0</b><span id="mTag">Quality Alerts</span></div>
     <section>
-      <div class="grid"><label>Year<select id="mYear"></select></label><label>Company<select id="mCo"></select></label></div>
+      <div class="grid"><label>Year<select id="mYear"></select></label><label>Company<select id="mCo"></select></label><label>Category<select id="mCat"></select></label></div>
       <div id="mSum" style="margin-top:10px;font-size:13px"></div>
       <p class="actions"><button type="button" class="primary" id="mPrint">📄 Preview PDF</button></p>
     </section>
@@ -775,7 +775,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z18 · TEST</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z19 · TEST</p>
 <nav class="tabbar"><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -1532,21 +1532,25 @@ $('dashTab').onclick = dashboard;
 // ---------- Master list: every alert in number order, skipped numbers, aging ----------
 const coOf = a => a.legacy?.co || companyOf(a.subsidiaries[0])?.code || 'Other';
 const coName = code => COMPANIES.find(c => c.code === code)?.name || code;
+// 4 categories = the V03 source. Old imported records have no source: EXTERNAL counts as Customer, the rest as Internal.
+const CATS = ['Internal', 'Supplier', 'Customer', 'Others'], CAT_LBL = { Internal: 'Internal (ICAR)', Supplier: 'Supplier (SCAR)', Customer: 'Customer (CAR)', Others: 'Others' };
+const catOf = a => CATS.includes(a.source) ? a.source : (a.legacy?.extInt || a.extInt) === 'EXTERNAL' ? 'Customer' : 'Internal';
+console.assert(catOf({ source: 'Supplier' }) === 'Supplier' && catOf({ legacy: { extInt: 'EXTERNAL' } }) === 'Customer' && catOf({}) === 'Internal');
 // Old numbers look like QA-2101-02(A), QA-2305.06, QR-2410-01 (PRB): take prefix, YYMM and running number.
 const numOf = p => { const m = /^(Q[AR](?:-TEST)?)-(\d{4})[-.](\d+)/.exec(p); return m && { pre: m[1], ym: m[2], n: +m[3] }; };
 const sortKey = a => { const x = numOf(a.pncr); return x ? `${x.ym}${x.pre}${String(x.n).padStart(4, '0')}${a.pncr}` : 'z' + a.pncr; };
 // Working days from issue to close (or to today while still open). Old records closed without a date: blank.
 const aging = a => a.closeDate ? workDays(a.issueDate, a.closeDate) : NEXT[a.status] ? workDays(a.issueDate) : '';
 function masterData() {
-  const y = $('mYear').value, co = $('mCo').value;
-  const list = [...load(), ...voids].filter(a => (y === 'All' || a.issueDate.startsWith(y)) && (co === 'All' || coOf(a) === co)).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1);
+  const y = $('mYear').value, co = $('mCo').value, cat = $('mCat').value || 'All';
+  const list = [...load(), ...voids].filter(a => (y === 'All' || a.issueDate.startsWith(y)) && (co === 'All' || coOf(a) === co) && (cat === 'All' || catOf(a) === cat)).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1);
   // Numbers run per company per month for old records, and across the group for alerts made in this app.
   const groups = {};
   list.forEach(a => { const x = numOf(a.pncr); if (!x || (!a.legacy && co !== 'All')) return; /* app numbers run across the group: gaps only make sense for All companies */ const k = `${a.legacy ? coOf(a) : 'APP'}|${x.pre}-${x.ym}`; (groups[k] = groups[k] || new Set()).add(x.n); });
   const missing = Object.entries(groups).flatMap(([k, set]) => { const [c, base] = k.split('|'), out = [];
     for (let i = 1; i < Math.max(...set); i++) if (!set.has(i)) out.push(`${base}-${String(i).padStart(2, '0')}${c !== 'APP' && c !== 'PPJB' ? ` (${c})` : ''}`); return out; });
   const late = list.filter(a => aging(a) > 5);
-  return { y, co, list, missing, late };
+  return { y, co, cat, list, missing, late };
 }
 function drawMaster() {
   const { list, missing, late } = masterData();
@@ -1559,29 +1563,30 @@ function drawMaster() {
 async function master() {
   openPncr = null; $('msg').className = 'msg'; show('masterView');
   try { await refresh(); } catch (err) { return showMsg(err.message, false); }
-  const keep = [$('mYear').value, $('mCo').value];
+  const keep = [$('mYear').value, $('mCo').value, $('mCat').value];
   const years = [...new Set(load().map(a => a.issueDate.slice(0, 4)).filter(Boolean))].sort().reverse();
   $('mYear').innerHTML = years.map(y => `<option>${y}</option>`).join('') + '<option>All</option>';
   $('mCo').innerHTML = '<option>All</option>' + [...new Set(load().map(coOf))].sort().map(c => `<option value="${esc(c)}">${esc(coName(c))}</option>`).join('');
-  if (keep[0]) { $('mYear').value = keep[0]; $('mCo').value = keep[1]; }
+  $('mCat').innerHTML = '<option>All</option>' + CATS.map(c => `<option value="${c}">${CAT_LBL[c]}</option>`).join('');
+  if (keep[0]) { $('mYear').value = keep[0]; $('mCo').value = keep[1]; $('mCat').value = keep[2] || 'All'; }
   drawMaster();
 }
-$('mYear').onchange = $('mCo').onchange = drawMaster;
+$('mYear').onchange = $('mCo').onchange = $('mCat').onchange = drawMaster;
 $('goMaster').onclick = master; $('masterTab').onclick = master; $('alertsTab').onclick = () => route(true); $('issueTab').onclick = issueForm;
 // Master list PDF: shown inside the app as A4 landscape pages (no pop-up window, no print dialog, so phones do not hang).
 // The PDF is made page by page, so phones stay within their canvas size limit.
 const ML_ROWS = 22; // rows per A4 landscape page
 function masterPages() {
-  const { y, co, list, missing, late } = masterData();
+  const { y, co, cat, list, missing, late } = masterData();
   const pct = a => { const lot = a.defects.reduce((s, d) => s + (+d.lotSize || 0), 0), q = a.defects.reduce((s, d) => s + (+d.defectQty || 0), 0); return [lot || '', q || '', lot ? (q / lot * 100).toFixed(2) + '%' : '']; };
   const row = (a, i) => { const [lot, q, p] = pct(a), ag = aging(a), v = a.status === 'VOID';
-    return `<tr${v ? ' class="void"' : ''}><td>${i + 1}</td><td><b>${esc(a.pncr)}</b></td><td>${esc(a.issueDate.slice(0, 10))}</td><td>${esc(coOf(a))}</td><td>${esc(a.customer)}</td><td>${esc(a.model)}</td>
+    return `<tr${v ? ' class="void"' : ''}><td>${i + 1}</td><td><b>${esc(a.pncr)}</b></td><td>${esc(a.issueDate.slice(0, 10))}</td><td>${esc(coOf(a))}</td><td>${esc(catOf(a))}</td><td>${esc(a.customer)}</td><td>${esc(a.model)}</td>
       <td>${esc(a.defects.map(d => d.defect).join('; '))}</td><td class=r>${lot}</td><td class=r>${q}</td><td class=r>${p}</td><td>${esc(a.to)}</td>
       <td>${v ? `<b>VOID</b> – ${esc(a.voidReason || '')}` : esc(STEP[a.status] || a.status)}</td><td>${esc(a.closeDate || '')}</td><td class="r${ag > 5 && !v ? ' late' : ''}">${v ? '' : ag}</td></tr>`; };
-  const head = '<thead><tr><th>#</th><th>PNCR No.</th><th>Issued</th><th>Co.</th><th>Customer</th><th>Model</th><th>Defect</th><th>Lot</th><th>Def Qty</th><th>Def %</th><th>To (PIC)</th><th>Status</th><th>Closed</th><th>Aging (WD)</th></tr></thead>';
+  const head = '<thead><tr><th>#</th><th>PNCR No.</th><th>Issued</th><th>Co.</th><th>Category</th><th>Customer</th><th>Model</th><th>Defect</th><th>Lot</th><th>Def Qty</th><th>Def %</th><th>To (PIC)</th><th>Status</th><th>Closed</th><th>Aging (WD)</th></tr></thead>';
   const nPages = Math.max(1, Math.ceil(list.length / ML_ROWS)), voidN = list.filter(a => a.status === 'VOID').length;
   const top = `<h1>CENTURY BOND BHD GROUP – PNCR (Quality Alert) Master List</h1>
-    <p>Year: <b>${esc(y)}</b> · Company: <b>${esc(co === 'All' ? 'All' : coName(co))}</b> · ${list.length} alerts${voidN ? ` (${voidN} void)` : ''} · ${late.length} over 5 working days · Made ${esc(new Date().toLocaleString('en-GB'))}</p>
+    <p>Year: <b>${esc(y)}</b> · Company: <b>${esc(co === 'All' ? 'All' : coName(co))}</b> · Category: <b>${esc(cat === 'All' ? 'All' : CAT_LBL[cat])}</b> · ${list.length} alerts${voidN ? ` (${voidN} void)` : ''} · ${late.length} over 5 working days · Made ${esc(new Date().toLocaleString('en-GB'))}</p>
     <p class="${missing.length ? 'miss' : ''}"><b>${missing.length ? `Skipped numbers (${missing.length}): ` : 'No skipped numbers.'}</b>${missing.map(esc).join(', ')}</p>`;
   const pages = [];
   for (let p = 0; p < nPages; p++) {
@@ -1589,7 +1594,7 @@ function masterPages() {
     pages.push(`<div class="mlpage">${p === 0 ? top : ''}<table>${head}<tbody>${part.map((a, i) => row(a, p * ML_ROWS + i)).join('')}</tbody></table>
       <div class="mlfoot">Aging = working days (Mon–Fri) from issue to close, or to today if still open. Red = over 5 working days. VOID = deleted by Admin; the number is reused by the next alert that month.<span>Page ${p + 1} of ${nPages}</span></div></div>`);
   }
-  return { pages, name: `PNCR Master List ${y}${co === 'All' ? '' : ' ' + co}.pdf` };
+  return { pages, name: `PNCR Master List ${y}${co === 'All' ? '' : ' ' + co}${cat === 'All' ? '' : ' ' + cat}.pdf` };
 }
 async function masterPdf(pages, name, tick = () => {}) {
   if (!window.html2pdf) throw new Error('PDF tool not loaded. Check internet.');
