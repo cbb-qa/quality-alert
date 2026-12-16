@@ -674,8 +674,9 @@
     <div class="hero"><small id="heroLabel">Waiting for you</small><b id="heroCount">0</b><span id="heroTag">Quality Alerts</span></div>
     <section>
       <h2 id="inboxTitle">Pending</h2>
+      <div class="grid" id="inFilt"><label>Company<select id="inCo"></select></label><label>Category<select id="inCat"></select></label></div>
       <table class="inbox">
-        <thead><tr><th>PNCR No.</th><th>Issue Date</th><th>To</th><th>Customer</th><th>Dept</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>PNCR No.</th><th>Issue Date</th><th>Company</th><th>Category</th><th>To</th><th>Customer</th><th>Dept</th><th>Status</th><th></th></tr></thead>
         <tbody id="inbox"></tbody>
       </table>
     </section>
@@ -777,7 +778,7 @@
   </form>
   </div>
 </main>
-<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z19 · TEST · PC</p>
+<p style="text-align:center;font-size:11px;opacity:.5;margin:8px 0 16px">Version 15-Dec-2026 z20 · TEST · PC</p>
 <nav class="tabbar"><button type="button" id="pcTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button type="button" id="dashTab" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Tracker</span></button><button type="button" id="alertsTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Alerts</span></button><button type="button" id="issueTab" class="fab" aria-label="Issue new alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="masterTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Master List</span></button><button type="button" id="manualTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>User Manual</span></button><button type="button" id="homeTab"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 
 <script>
@@ -823,7 +824,11 @@ const googleLogin = async () => {
   location.href = `${AUTH_URL}/authorize?provider=google&redirect_to=${encodeURIComponent(location.href.split('#')[0])}`; };
 const $ = id => document.getElementById(id);
 let alerts = [];                 // cache of the table, filled by refresh()
-const load = () => alerts;
+// Company namelist (go-live): email -> company codes. A listed user sees only those companies' alerts; anyone not listed (QA, Admin) sees all.
+// shortcut: filters in the app only; the register itself is not locked per company. Add database rules if that is needed.
+const USER_CO = {}; // e.g. 'name@centurybond.com': ['PRB', 'BIB'] (Prestige Paper Bag + BIB Bag)
+const myCos = () => USER_CO[(userEmail() || '').toLowerCase()];
+const load = () => myCos() ? alerts.filter(a => myCos().includes(coOf(a))) : alerts;
 async function sb(query, opts = {}) {
   const token = await freshToken();
   const r = await fetch(SB_URL + query, { ...opts, headers: { apikey: SB_KEY, ...(token && { Authorization: 'Bearer ' + token }), 'Content-Type': 'application/json', Prefer: 'return=representation', ...opts.headers } });
@@ -1248,19 +1253,27 @@ async function route(all) {
   const role = $('role').value; openPncr = null; lastList = () => route(all || role === 'ISSUER'); // an issuer's own start page is the New Alert form
   if (role === 'ISSUER' && !all) { show('issuerView'); return refresh().then(() => { refreshPncr(); updateBell(); }).catch(err => showMsg(err.message, false)); }
   show('inboxView');
-  $('inbox').innerHTML = '<tr><td colspan="7">Loading…</td></tr>';
+  $('inbox').innerHTML = '<tr><td colspan="9">Loading…</td></tr>';
   try { await refresh(); } catch (err) { return showMsg(err.message, false); }
   updateBell();
   $('inboxTitle').textContent = all ? 'All Quality Alerts' : role === 'QA' ? 'Pending QA Verification (and all alerts)' : STEP[role];
   // QA sees everything so it can track open alerts; others only see their own step.
-  const list = load().filter(a => all || a.status === role || role === 'QA').reverse();
+  const mine = load().filter(a => all || a.status === role || role === 'QA');
+  // Company and category filters; each choice shows how many alerts it holds.
+  const keep = [$('inCo').value || 'All', $('inCat').value || 'All'], cos = [...new Set(mine.map(coOf))].sort();
+  $('inCo').innerHTML = `<option value="All">All companies (${mine.length})</option>` + cos.map(c => `<option value="${esc(c)}">${esc(coName(c))} (${mine.filter(a => coOf(a) === c).length})</option>`).join('');
+  $('inCo').value = cos.includes(keep[0]) ? keep[0] : 'All';
+  const byCo = mine.filter(a => $('inCo').value === 'All' || coOf(a) === $('inCo').value);
+  $('inCat').innerHTML = `<option value="All">All categories (${byCo.length})</option>` + CATS.map(c => `<option value="${c}">${CAT_LBL[c]} (${byCo.filter(a => catOf(a) === c).length})</option>`).join('');
+  $('inCat').value = keep[1];
+  const list = byCo.filter(a => $('inCat').value === 'All' || catOf(a) === $('inCat').value).reverse();
   const waiting = load().filter(a => a.status === role).length;
   $('heroLabel').textContent = all ? 'All alerts' : 'Waiting for you'; $('heroCount').textContent = all ? list.length : waiting;
   $('heroTag').textContent = all || role === 'QA' ? `${list.filter(a => a.status === 'CLOSED').length} closed · ${list.length} total` : 'Quality Alerts';
   $('inbox').innerHTML = list.map(a =>
-    `<tr data-p="${esc(a.pncr)}"><td><b>${esc(a.pncr)}</b></td><td>${esc(a.issueDate.replace('T', ' '))}</td><td>${esc(a.to)}</td><td>${esc(a.customer)}</td><td>${esc(a.dept)}</td>
+    `<tr data-p="${esc(a.pncr)}"><td><b>${esc(a.pncr)}</b></td><td>${esc(a.issueDate.replace('T', ' '))}</td><td>${esc(coName(coOf(a)))}</td><td>${esc(CAT_LBL[catOf(a)])}</td><td>${esc(a.to)}</td><td>${esc(a.customer)}</td><td>${esc(a.dept)}</td>
      <td><span class="badge ${a.status === 'CLOSED' ? 'closed' : ''}">${STEP[a.status]}</span></td>
-     <td>${a.status === 'CLOSED' ? `<button type="button" data-pdf="${esc(a.pncr)}">⬇ PDF</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Nothing pending.</td></tr>';
+     <td>${a.status === 'CLOSED' ? `<button type="button" data-pdf="${esc(a.pncr)}">⬇ PDF</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9">Nothing pending.</td></tr>';
 }
 // shortcut: Mon-Fri only, public holidays not skipped; add a holiday list if QA needs exact days.
 function workDays(from, to = new Date()) {
@@ -1673,6 +1686,7 @@ $('draftList').onclick = async e => {
     home();
   }
 };
+$('inCo').onchange = $('inCat').onchange = () => lastList();
 $('goWait').onclick = () => route(); $('goIssue').onclick = issueForm; $('goAll').onclick = () => route(true); $('goDash').onclick = dashboard;
 $('dashView').onclick = e => { const tr = e.target.closest('[data-p]'); if (tr) { e.preventDefault(); openAlert(tr.dataset.p); } };
 $('role').onchange = async () => { $('msg').className = 'msg'; applyUser(); await home(); announce(updateBell()); };
